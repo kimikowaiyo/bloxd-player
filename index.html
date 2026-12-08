@@ -20,35 +20,40 @@ progress{width:100%;height:14px;margin:10px 0}textarea{width:100%;height:280px;b
 </head>
 <body><main>
 <h1>Bloxd Lightweight Color Video Generator</h1>
-<p class="sub">動画を縮小・色数削減・差分圧縮し、Bloxdのtick（約20回/秒）に合わせたWorld Codeを生成します。</p>
+<p class="sub">フルHD / 4K動画を読み込み、縮小・色数削減・差分圧縮してBloxd用World Codeを生成します。</p>
 
 <section class="panel">
 <label for="file">① 元動画（フルHD / 4Kも読み込み可能）</label>
 <input id="file" type="file" accept="video/*">
-<p class="note">動画は端末内のブラウザで処理します。入力動画の解像度が高くても、下の出力解像度に縮小して変換します。</p>
+<p class="note">動画は端末内で処理します。元動画がフルHDでも4Kでも、ブロック出力サイズに縮小します。</p>
 <div id="videoInfo" class="note">動画を選択してください。</div>
 </section>
 
 <section class="panel">
 <div class="grid">
-<div><label for="quality">② Bloxd表示解像度</label><select id="quality">
+<div><label for="quality">② Bloxdブロック解像度</label><select id="quality">
 <option value="64x36">64×36（軽量）</option>
 <option value="96x54" selected>96×54（おすすめ）</option>
-<option value="128x72">128×72（高画質）</option>
+<option value="128x72">128×72</option>
 <option value="160x90">160×90（重め）</option>
-<option value="192x108">192×108（かなり重い）</option>
+<option value="192x108">192×108（高負荷・実験用）</option>
 </select></div>
-<div><label for="fps">③ 目標FPS（Bloxdのtick上限に合わせ最大20）</label><select id="fps">
-<option value="5">5 FPS</option><option value="10">10 FPS</option><option value="15">15 FPS</option>
-<option value="20" selected>20 FPS（Bloxdでの実用上限）</option>
+<div><label for="fps">③ 再生FPS</label><select id="fps">
+<option value="5">5 FPS</option><option value="10">10 FPS</option>
+<option value="15" selected>15 FPS</option><option value="20">20 FPS（tick上限目安）</option>
 </select></div>
 <div><label for="seconds">④ 変換する長さ</label><select id="seconds">
-<option value="3">先頭3秒</option><option value="5" selected>先頭5秒</option><option value="10">先頭10秒</option><option value="15">先頭15秒</option><option value="30">先頭30秒</option>
+<option value="3">先頭3秒</option><option value="5" selected>先頭5秒</option>
+<option value="10">先頭10秒</option><option value="15">先頭15秒</option><option value="30">先頭30秒</option>
 </select></div>
-<div><label for="palette">⑤ 色数</label><select id="palette"><option value="8">8色（軽量）</option><option value="16" selected>16色（カラー）</option></select></div>
-<div><label for="budget">⑥ 1回のtickで更新する上限</label><select id="budget"><option value="100">100（負荷低め）</option><option value="200" selected>200（標準）</option><option value="400">400（負荷高め）</option><option value="800">800（非常に高負荷）</option></select></div>
+<div><label for="palette">⑤ 色数</label><select id="palette"><option value="8">8色（軽量）</option><option value="16" selected>16色</option></select></div>
+<div><label for="speed">⑥ ブロック配置速度</label><select id="speed">
+<option value="200">標準（200ブロック/tick）</option>
+<option value="500" selected>高速（500ブロック/tick）</option>
+<option value="1000">高速一括（最大1000ブロック/tick）</option>
+</select></div>
 </div>
-<p class="note warning">60FPSは変換・再生の目標値です。Bloxd.io側のtick頻度やブロック更新上限によって、実際の再生FPSは下がることがあります。フルHDをそのままブロック化するのではなく、選んだ解像度に縮小します。</p>
+<p class="note warning">「高速一括」は1回のtickで最大1000ブロックを更新する設定です。Bloxd側の負荷・API制限により、実際の速度は変わります。本当の同時・瞬間配置や1920×1080ブロック出力は保証できません。まず64×36または96×54で試してください。</p>
 <button id="convert" disabled>軽量カラーWorld Codeを生成</button>
 <progress id="progress" max="1" value="0"></progress><div id="status">動画を選択してください。</div>
 </section>
@@ -58,7 +63,7 @@ progress{width:100%;height:14px;margin:10px 0}textarea{width:100%;height:280px;b
 <section class="panel"><label>⑧ 生成されたWorld Code</label>
 <textarea id="output" readonly placeholder="生成が完了するとコードが表示されます。"></textarea>
 <button id="copy" disabled>コードをコピー</button><button id="download" disabled>コードを .txt で保存</button>
-<p class="note">生成コードは api.setBlock() と tick(ms) が使えるBloxd.ioのWorld Code環境向けです。ブロック名・API仕様が異なる場合はゲーム内で動作しないことがあります。</p>
+<p class="note">生成コードは api.setBlock() と tick(ms) が使えるBloxd.ioのWorld Code環境向けです。Bloxdの実環境でのAPI仕様・更新上限は、このページだけでは実測できません。</p>
 </section>
 <video id="video" muted playsinline preload="auto" style="display:none"></video>
 </main>
@@ -107,26 +112,30 @@ function seek(t){return new Promise((resolve,reject)=>{
  video.currentTime=target;
 });}
 
-// 各フレームを前フレームとの差分として格納。
-// レコード: 変更数(uint16) + [pixelIndex(uint16), color(uint8)]...
+// フレームごとに「変更数 + pixelIndex(2byte) + color(1byte)」を保存。
+// 文字列チャンク化して巨大な可変長引数や巨大な中間配列を避ける。
 function makeDeltaData(frames,pixelCount){
- const bytes=[];
+ const chunks=[];let chunk=[];
+ const flush=()=>{if(chunk.length){chunks.push(String.fromCharCode(...chunk));chunk=[];}};
  let previous=null;
+ const put=v=>{chunk.push(v&255);if(chunk.length>=12000)flush();};
  for(const frame of frames){
-  const changes=[];
-  for(let i=0;i<pixelCount;i++)if(previous===null||frame[i]!==previous[i])changes.push(i,frame[i]);
-  const n=changes.length/2;bytes.push(n&255,(n>>8)&255);
-  for(let j=0;j<changes.length;j+=2){const index=changes[j];bytes.push(index&255,(index>>8)&255,changes[j+1]);}
+  let count=0;
+  // 変更数を先に確定する
+  for(let i=0;i<pixelCount;i++)if(previous===null||frame[i]!==previous[i])count++;
+  put(count);put(count>>8);
+  for(let i=0;i<pixelCount;i++)if(previous===null||frame[i]!==previous[i]){
+   put(i);put(i>>8);put(frame[i]);
+  }
   previous=frame;
  }
- const chunk=0x8000;let bin='';
- for(let i=0;i<bytes.length;i+=chunk)bin+=String.fromCharCode(...bytes.slice(i,i+chunk));
- return btoa(bin);
+ flush();
+ // btoaは分割したバイナリ文字列を結合してから実行
+ return btoa(chunks.join(''));
 }
 function makePlayerCode(data,w,h,fps,frameCount,colorCount,budget){
  const blocks=COLORS.slice(0,colorCount).map(c=>c.name);
- // Split Base64 into short quoted chunks to prevent line breaks inside a string.
- const dataLiteral=(data.match(/.{1,120}/g)||[""]).map(part=>JSON.stringify(part)).join(" +\n");
+ const dataLiteral=(data.match(/.{1,100}/g)||[""]).map(part=>JSON.stringify(part)).join(" +\n");
  return `// Bloxd Lightweight Color Video Player
 // Source is downscaled to ${w}x${h}; target ${fps} FPS
 // Frames: ${frameCount}; palette: ${colorCount}; update budget: ${budget}
@@ -147,10 +156,9 @@ var vidOffsets=[],vidPtr=0;
 for(var fi=0;fi<VID_FRAME_COUNT;fi++){
  vidOffsets.push(vidPtr);
  var cnt=VID_BIN.charCodeAt(vidPtr)|(VID_BIN.charCodeAt(vidPtr+1)<<8);
- // Each delta record is 3 bytes: pixel index (2) + palette index (1).
  vidPtr+=2+cnt*3;
 }
-var vidFrame=0,vidTimer=0,vidQueue=null,vidQueuePos=0;
+var vidFrame=0,vidTimer=0,vidQueue=[],vidQueuePos=0;
 function vidLoadFrame(frameIndex){
  var ptr=vidOffsets[frameIndex];
  var cnt=VID_BIN.charCodeAt(ptr)|(VID_BIN.charCodeAt(ptr+1)<<8);ptr+=2;
@@ -165,7 +173,6 @@ function vidLoadFrame(frameIndex){
 vidLoadFrame(0);
 tick=(ms)=>{
  vidTimer+=ms;
- // 次フレームの変更を処理し終えるまで、フレーム番号を進めない
  if(vidQueuePos>=vidQueue.length&&vidTimer>=VID_FRAME_MS){
   vidTimer-=VID_FRAME_MS;vidFrame=(vidFrame+1)%VID_FRAME_COUNT;vidLoadFrame(vidFrame);
  }
@@ -182,10 +189,10 @@ tick=(ms)=>{
 convert.addEventListener('click',async()=>{
  if(!ready||!Number.isFinite(video.duration)){ $('status').textContent='動画情報を読み込み中です。';return;}
  const [w,h]=$('quality').value.split('x').map(Number),fps=Number($('fps').value);
- const limit=Number($('seconds').value),colorCount=Number($('palette').value),budget=Number($('budget').value);
+ const limit=Number($('seconds').value),colorCount=Number($('palette').value),budget=Number($('speed').value);
  const duration=Math.min(video.duration,limit),frameCount=Math.max(1,Math.floor(duration*fps)),pixelCount=w*h;
- const estimateRaw=Math.ceil(frameCount*pixelCount*2.5*4/3);
- if(estimateRaw>12_000_000&&!confirm('生成コードがかなり大きくなる可能性があります。続けますか？'))return;
+ const estimatedPixels=frameCount*pixelCount;
+ if(estimatedPixels>2_000_000&&!confirm('変換量が大きく、端末のメモリを多く使う可能性があります。続けますか？'))return;
  convert.disabled=true;$('copy').disabled=true;$('download').disabled=true;output.value='';generated='';
  $('progress').max=frameCount;$('progress').value=0;
  const frames=[];
@@ -194,7 +201,6 @@ convert.addEventListener('click',async()=>{
   for(let f=0;f<frameCount;f++){
    await seek(f/fps);
    ctx.clearRect(0,0,w,h);
-   // 元動画の縦横比を保ち、黒背景の中央に収める
    const scale=Math.min(w/video.videoWidth,h/video.videoHeight);
    const dw=Math.max(1,Math.round(video.videoWidth*scale)),dh=Math.max(1,Math.round(video.videoHeight*scale));
    const dx=Math.floor((w-dw)/2),dy=Math.floor((h-dh)/2);
@@ -213,7 +219,7 @@ convert.addEventListener('click',async()=>{
   const data=makeDeltaData(frames,pixelCount);
   generated=makePlayerCode(data,w,h,fps,frameCount,colorCount,budget);output.value=generated;
   $('copy').disabled=false;$('download').disabled=false;
-  $('status').textContent=`生成完了！\n出力: ${w}×${h} / 目標${fps} FPS / ${colorCount}色\n${frameCount}フレーム / 約${duration.toFixed(1)}秒\n圧縮データ: ${Math.round(data.length*0.75/1024)} KB（概算）`;
+  $('status').textContent=`生成完了！\n出力: ${w}×${h} / ${fps} FPS / ${colorCount}色\n${frameCount}フレーム / 約${duration.toFixed(1)}秒\n配置速度: 最大${budget}ブロック/tick\n圧縮データ: ${Math.round(data.length*0.75/1024)} KB（概算）`;
  }catch(e){$('status').textContent='変換エラー: '+(e.message||String(e));}
  finally{convert.disabled=false;}
 });
