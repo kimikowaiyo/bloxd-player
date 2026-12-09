@@ -63,9 +63,9 @@ textarea{width:100%;height:260px;background:#080d14;color:#e7f1ff;border:1px sol
 <label for="colorMode">④ 色・パレット</label>
 <select id="colorMode"><option value="color">カラー</option><option value="mono">モノクロ</option></select>
 <select id="paletteMode" style="margin-top:8px">
-<option value="all">利用可能な色ブロック全種</option>
-<option value="solid">Concrete / Wool / Baked Clay / Chalk</option>
-<option value="concrete">Concreteのみ</option>
+<option value="all">公式確認済みカラー全種</option>
+<option value="solid">Wool / Baked Clay</option>
+<option value="concrete">Concreteのみ（公式一覧）</option>
 </select>
 <label class="check-row"><input id="dither" type="checkbox" checked>Floyd–Steinbergディザリング</label>
 </div>
@@ -102,7 +102,7 @@ textarea{width:100%;height:260px;background:#080d14;color:#e7f1ff;border:1px sol
 <textarea id="output" readonly placeholder="生成が完了するとコードが表示されます。"></textarea>
 <button id="copy" disabled>コードをコピー</button>
 <button id="download" disabled>コードをTXT保存</button>
-<p class="note">Bloxd.ioのWorld Code（api.setBlock / tick(ms)）用です。ブロック名はBloxd公式Block Names一覧に記載された名前だけを出力します。</p>
+<p class="note">Bloxd.ioのWorld Code（api.setBlock / tick(ms)）用です。ブロック名はBloxd公式Block Names一覧で確認できたWool / Baked Clay / Concreteの名前だけを出力します。</p>
 </section>
 <video id="video" muted playsinline webkit-playsinline preload="metadata" style="position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:.01;pointer-events:none"></video>
 </main>
@@ -121,39 +121,54 @@ const num=(id,fallback)=>{const n=Number($(id).value);return Number.isFinite(n)?
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const formatBytes=n=>n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
 
-/* Official root block names. Avoids invalid aliases such as "Cobblestone". */
-const COLOR_NAMES=["Black","Gray","Light Gray","White","Red","Orange","Yellow","Lime","Green","Cyan","Light Blue","Blue","Purple","Magenta","Pink","Brown"];
-const COLOR_RGB=[
-[18,20,24],[68,72,77],[142,145,148],[224,228,232],[168,42,42],[218,105,30],[228,195,42],[112,182,45],
-[58,108,42],[36,138,152],[58,158,208],[44,64,162],[118,48,164],[182,58,162],[224,118,154],[104,66,42]
+/*
+ * Verified palette names copied from Bloxd.io's official Block Names documentation.
+ * https://bloxd.io/docs/block-names
+ * Only these documented color blocks are allowed into generated setBlock calls.
+ * RGB values are approximate display samples for image matching; block names are exact.
+ */
+const VERIFIED_BLOCKS = [
+ // Wool
+ ["White Wool",[235,235,235],"wool"], ["Orange Wool",[220,128,48],"wool"],
+ ["Magenta Wool",[176,72,164],"wool"], ["Light Blue Wool",[106,164,204],"wool"],
+ ["Yellow Wool",[224,194,54],"wool"], ["Lime Wool",[142,190,54],"wool"],
+ ["Pink Wool",[222,148,166],"wool"], ["Gray Wool",[72,76,82],"wool"],
+ ["Light Gray Wool",[156,158,160],"wool"], ["Cyan Wool",[54,146,150],"wool"],
+ ["Purple Wool",[112,62,152],"wool"], ["Blue Wool",[54,72,154],"wool"],
+ ["Brown Wool",[112,76,52],"wool"], ["Green Wool",[66,112,48],"wool"],
+ ["Red Wool",[164,48,48],"wool"], ["Black Wool",[28,30,34],"wool"],
+ // Baked Clay
+ ["Baked Clay",[166,112,82],"clay"], ["White Baked Clay",[210,190,168],"clay"],
+ ["Orange Baked Clay",[178,94,48],"clay"], ["Magenta Baked Clay",[142,64,116],"clay"],
+ ["Light Blue Baked Clay",[104,126,148],"clay"], ["Yellow Baked Clay",[190,158,58],"clay"],
+ ["Lime Baked Clay",[126,148,54],"clay"], ["Pink Baked Clay",[184,112,116],"clay"],
+ ["Gray Baked Clay",[82,78,76],"clay"], ["Light Gray Baked Clay",[148,136,126],"clay"],
+ ["Cyan Baked Clay",[76,126,126],"clay"], ["Purple Baked Clay",[104,70,128],"clay"],
+ ["Blue Baked Clay",[64,78,126],"clay"], ["Brown Baked Clay",[104,70,48],"clay"],
+ ["Green Baked Clay",[82,106,54],"clay"], ["Red Baked Clay",[142,58,48],"clay"],
+ ["Black Baked Clay",[42,38,36],"clay"],
+ // Concrete
+ ["Gray Concrete",[92,96,100],"concrete"], ["Light Gray Concrete",[166,168,170],"concrete"],
+ ["Black Concrete",[24,26,30],"concrete"], ["Blue Concrete",[48,64,148],"concrete"],
+ ["Brown Concrete",[104,70,48],"concrete"], ["Cyan Concrete",[48,140,144],"concrete"],
+ ["Light Blue Concrete",[82,164,204],"concrete"], ["Lime Concrete",[126,188,48],"concrete"],
+ ["Magenta Concrete",[184,66,164],"concrete"], ["Orange Concrete",[222,116,36],"concrete"],
+ ["Pink Concrete",[226,142,166],"concrete"], ["Purple Concrete",[112,54,164],"concrete"],
+ ["Red Concrete",[178,42,42],"concrete"], ["White Concrete",[232,232,230],"concrete"],
+ ["Green Concrete",[58,116,48],"concrete"], ["Yellow Concrete",[238,204,44],"concrete"]
 ];
-const MATERIALS=[
-{name:"Concrete",delta:[0,0,0],group:"solid"},
-{name:"Wool",delta:[12,10,8],group:"solid"},
-{name:"Baked Clay",delta:[-12,-16,-18],group:"solid"},
-{name:"Chalk",delta:[24,26,28],group:"solid"},
-{name:"Planks",delta:[-8,-6,-8],group:"extra"}
-];
-const BLOCKS=[];
-for(const m of MATERIALS)for(let i=0;i<COLOR_NAMES.length;i++){
- const rgb=COLOR_RGB[i].map((v,k)=>clamp(v+m.delta[k],0,255));
- BLOCKS.push({name:COLOR_NAMES[i]+" "+m.name,rgb,group:m.group,mono:[0,1,2,3].includes(i)});
-}
-const EXTRAS=[
-["Snow",[248,250,252],true],["Chalk",[234,234,230],true],["Diorite",[188,188,190],true],["Smooth Stone",[148,150,152],true],["Andesite",[130,132,134],true],
-["Stone",[118,120,122],true],["Messy Stone",[104,106,108],true],["Block of Coal",[28,28,30],true],["Obsidian",[24,18,34],true],
-["Block of Iron",[216,216,218],false],["Block of Gold",[242,204,56],false],["Block of Diamond",[96,228,218],false],
-["Block of Emerald",[52,196,94],false],["Block of Lapis Lazuli",[38,68,168],false],["Sandstone",[216,204,152],false],["Red Sandstone",[178,94,52],false],
-["Yellowstone",[214,192,84],false],["Granite",[152,106,92],false],["Clay",[156,162,172],false],
-["Dirt",[126,90,62],false],["Bricks",[152,74,58],false]
-];
-for(const [name,rgb,mono] of EXTRAS)BLOCKS.push({name,rgb,group:"extra",mono});
+const OFFICIAL_BLOCK_NAMES = new Set(VERIFIED_BLOCKS.map(b=>b[0]));
+const BLOCKS = VERIFIED_BLOCKS.map(([name,rgb,group])=>({
+ name, rgb, group, mono:(.299*rgb[0]+.587*rgb[1]+.114*rgb[2])<90 || (.299*rgb[0]+.587*rgb[1]+.114*rgb[2])>205
+}));
 const paletteForSettings=()=>{
  let list=BLOCKS;
  const mode=$("paletteMode").value;
- if(mode==="concrete")list=BLOCKS.filter(b=>b.name.endsWith("Concrete"));
- else if(mode==="solid")list=BLOCKS.filter(b=>b.group==="solid");
+ if(mode==="concrete")list=BLOCKS.filter(b=>b.group==="concrete");
+ else if(mode==="solid")list=BLOCKS.filter(b=>b.group==="wool"||b.group==="clay");
  if($("colorMode").value==="mono")list=list.filter(b=>b.mono);
+ // Fail closed: never generate a block name outside the verified official allowlist.
+ if(list.some(b=>!OFFICIAL_BLOCK_NAMES.has(b.name)))throw Error("未確認のブロック名がパレットに含まれています。生成を停止しました。");
  return list.map(b=>({name:b.name,rgb:b.rgb,lum:.299*b.rgb[0]+.587*b.rgb[1]+.114*b.rgb[2]}));
 };
 function nearestColor(r,g,b,palette){
