@@ -1,673 +1,2345 @@
 <!doctype html>
+
 <html lang="ja">
+
 <head>
+
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<meta name="theme-color" content="#10141c">
+
 <title>Bloxd Unlimited Multi-Block Video Generator</title>
+
 <style>
-:root{color-scheme:dark;--bg:#10141c;--panel:#1b2330;--line:#344154;--text:#f2f5fa;--muted:#aab6c6;--accent:#72b7ff;--warn:#ffd38a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:860px;margin:auto;padding:20px 14px 48px}
-h1{font-size:1.38rem;margin:0 0 6px}
-.sub,.note{color:var(--muted)}
-.note{font-size:.86rem}
-.warning{color:var(--warn)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
-label{display:block;font-weight:700;margin:0 0 6px}
-input[type=file],input[type=number],select{width:100%;padding:11px 12px;background:#111925;border:1px solid #536176;border-radius:10px;color:var(--text);font:inherit;min-height:44px}
-.check-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.93rem;cursor:pointer;min-height:36px}
-.check-row input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
-button{width:100%;border:0;border-radius:10px;background:var(--accent);color:#07111e;font-weight:750;padding:14px 16px;font-size:1rem;cursor:pointer;margin-top:10px;min-height:48px}
-button.secondary{background:#2a374b;color:var(--text);border:1px solid #4c5e7a}
-button:disabled{opacity:.45;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-canvas{width:100%;max-width:640px;image-rendering:pixelated;background:#000;border:1px solid #596579;border-radius:6px;display:block;margin:10px auto}
-progress{width:100%;height:14px;margin:10px 0}
-textarea{width:100%;height:260px;background:#080d14;color:#e7f1ff;border:1px solid #536176;border-radius:10px;padding:12px;font:12px/1.4 ui-monospace,monospace;white-space:pre;display:block}
-#status{white-space:pre-wrap;color:var(--muted);font-size:.92rem;margin-top:8px}
-@media(max-width:600px){
-  .grid{grid-template-columns:1fr}
-  .grid3{grid-template-columns:1fr 1fr 1fr}
-  h1{font-size:1.22rem}
+
+:root{
+
+  color-scheme:dark;
+
+  --bg:#10141c;
+
+  --panel:#1b2330;
+
+  --line:#344154;
+
+  --text:#f2f5fa;
+
+  --muted:#aab6c6;
+
+  --accent:#72b7ff;
+
+  --warn:#ffd38a;
+
+  --danger:#ff8585;
+
 }
+
+*{box-sizing:border-box}
+
+body{
+
+  margin:0;background:var(--bg);color:var(--text);
+
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+
+}
+
+main{max-width:860px;margin:auto;padding:20px 14px 48px}
+
+h1{font-size:1.38rem;margin:0 0 6px}
+
+.sub,.note{color:var(--muted)}
+
+.note{font-size:.86rem}
+
+.warning{color:var(--warn)}
+
+.panel{
+
+  background:var(--panel);border:1px solid var(--line);
+
+  border-radius:14px;padding:16px;margin:14px 0;
+
+}
+
+label{display:block;font-weight:700;margin:0 0 6px}
+
+input[type=file],input[type=number],select{
+
+  width:100%;padding:11px 12px;background:#111925;
+
+  border:1px solid #536176;border-radius:10px;
+
+  color:var(--text);font:inherit;min-height:44px;
+
+}
+
+input:focus,select:focus,textarea:focus,button:focus-visible{
+
+  outline:2px solid var(--accent);outline-offset:2px;
+
+}
+
+.check-row{
+
+  display:flex;align-items:center;gap:10px;
+
+  margin-top:10px;font-size:.93rem;cursor:pointer;min-height:36px;
+
+}
+
+.check-row input{
+
+  width:20px;height:20px;accent-color:var(--accent);flex-shrink:0;
+
+}
+
+button{
+
+  width:100%;border:0;border-radius:10px;background:var(--accent);
+
+  color:#07111e;font-weight:750;padding:14px 16px;
+
+  font-size:1rem;cursor:pointer;margin-top:10px;min-height:48px;
+
+}
+
+button.secondary{
+
+  background:#2a374b;color:var(--text);border:1px solid #4c5e7a;
+
+}
+
+button.danger{background:#713b43;color:white}
+
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+canvas{
+
+  width:100%;max-width:640px;image-rendering:pixelated;
+
+  background:#000;border:1px solid #596579;
+
+  border-radius:6px;display:block;margin:10px auto;
+
+}
+
+progress{width:100%;height:14px;margin:10px 0;accent-color:var(--accent)}
+
+textarea{
+
+  width:100%;height:260px;background:#080d14;color:#e7f1ff;
+
+  border:1px solid #536176;border-radius:10px;padding:12px;
+
+  font:12px/1.4 ui-monospace,monospace;
+
+  white-space:pre;display:block;resize:vertical;
+
+}
+
+#status{white-space:pre-wrap;color:var(--muted);font-size:.92rem;margin-top:8px}
+
+.stat{
+
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;
+
+}
+
+.stat div{
+
+  background:#111925;border:1px solid var(--line);
+
+  border-radius:8px;padding:9px;font-size:.86rem;
+
+}
+
+.stat strong{display:block;color:var(--text);font-size:1rem}
+
+.hidden{display:none!important}
+
+@media(max-width:600px){
+
+  main{padding:16px 12px 36px}
+
+  .grid{grid-template-columns:1fr}
+
+  .grid3{grid-template-columns:1fr 1fr 1fr}
+
+  h1{font-size:1.22rem}
+
+  .panel{padding:13px}
+
+}
+
 </style>
+
 </head>
-<body><main>
+
+<body>
+
+<main>
+
 <h1>Bloxd Unlimited Multi-Block Video Generator</h1>
-<p class="sub">Bloxd公式ブロック準拠・カラー/モノクロ切替・ディザリング・32bit差分圧縮対応版</p>
+
+<p class="sub">Bloxdブロック変換・カラー/モノクロ・ディザリング・32bit差分圧縮対応版</p>
 
 <section class="panel">
+
 <label for="file">① 元動画（フルHD / 4Kも読み込み可能）</label>
+
 <input id="file" type="file" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv,.avi">
-<p class="note" style="margin:6px 0 0">動画は端末内で処理されます。選択したブロック解像度に縮小して変換します。</p>
+
+<p class="note" style="margin:6px 0 0">
+
+動画は端末内で処理されます。選択したブロック解像度に縮小して変換します。
+
+</p>
+
 <div id="videoInfo" class="note" style="margin-top:8px">動画を選択してください。</div>
+
 </section>
 
 <section class="panel">
+
 <div class="grid">
+
 <div>
-<label>② Bloxdブロック解像度（固定上限なし）</label>
+
+<label>② Bloxdブロック解像度</label>
+
 <div class="grid">
-  <div><label for="width" class="note">横幅 (ブロック)</label><input id="width" type="number" min="1" step="1" value="96" inputmode="numeric"></div>
-  <div><label for="height" class="note">高さ (ブロック)</label><input id="height" type="number" min="1" step="1" value="54" inputmode="numeric"></div>
-</div>
-<label class="check-row"><input id="lockRatio" type="checkbox" checked>元の縦横比を自動維持</label>
+
+<div>
+
+<label for="width" class="note">横幅 (ブロック)</label>
+
+<input id="width" type="number" min="1" step="1" value="96" inputmode="numeric">
+
 </div>
 
 <div>
-<label>③ 再生FPS & 変換秒数（固定上限なし）</label>
-<div class="grid">
-  <div><label for="fps" class="note">再生FPS</label><input id="fps" type="number" min="0.1" step="any" value="15" inputmode="decimal"></div>
-  <div><label for="seconds" class="note">変換秒数 (0で全編)</label><input id="seconds" type="number" min="0" step="any" value="5" inputmode="decimal"></div>
+
+<label for="height" class="note">高さ (ブロック)</label>
+
+<input id="height" type="number" min="1" step="1" value="54" inputmode="numeric">
+
 </div>
-<p class="note" style="margin:6px 0 0">秒数に「0」を入力すると動画の最後まで全て変換します。</p>
+
+</div>
+
+<label class="check-row">
+
+<input id="lockRatio" type="checkbox" checked>
+
+元の縦横比を自動維持
+
+</label>
+
 </div>
 
 <div>
-<label for="colorMode">④ カラー / モノクロ & パレット設定</label>
+
+<label>③ 再生FPS & 変換秒数</label>
+
+<div class="grid">
+
+<div>
+
+<label for="fps" class="note">再生FPS</label>
+
+<input id="fps" type="number" min="0.1" step="any" value="15" inputmode="decimal">
+
+</div>
+
+<div>
+
+<label for="seconds" class="note">変換秒数 (0で全編)</label>
+
+<input id="seconds" type="number" min="0" step="any" value="5" inputmode="decimal">
+
+</div>
+
+</div>
+
+<p class="note" style="margin:6px 0 0">
+
+秒数に0を入力すると動画の最後まで変換します。
+
+</p>
+
+</div>
+
+<div>
+
+<label for="colorMode">④ カラー / モノクロ</label>
+
 <select id="colorMode">
-  <option value="color" selected>カラーモード（フルカラー）</option>
-  <option value="mono">モノクロモード（白・黒・多段階グレー）</option>
+
+<option value="color">カラーモード</option>
+
+<option value="mono">モノクロモード</option>
+
 </select>
+
 <select id="paletteMode" style="margin-top:8px">
-  <option value="all" selected>公式ブロック全種（カラー114種 / モノクロ26種）</option>
-  <option value="solid">無地4系統のみ（Concrete / Wool / Clay / Chalk）</option>
-  <option value="concrete">Concreteのみ（カラー16種 / モノクロ4種）</option>
+
+<option value="all">公式ブロック全種</option>
+
+<option value="solid">無地4系統のみ</option>
+
+<option value="concrete">Concreteのみ</option>
+
 </select>
-<label class="check-row"><input id="dither" type="checkbox" checked>Floyd-Steinberg ディザリング（階調・グラデーション滑らか化）</label>
+
+<label class="check-row">
+
+<input id="dither" type="checkbox" checked>
+
+Floyd-Steinberg ディザリング
+
+</label>
+
 </div>
 
 <div>
+
 <label for="speed">⑤ ブロック配置速度（ブロック / tick）</label>
+
 <input id="speed" type="number" min="0" step="1" value="500" inputmode="numeric">
-<p class="note" style="margin:6px 0 0">自由入力（固定上限なし）。「0」を指定すると上限なし（1フレーム分の差分を1tickで一括更新）になります。</p>
+
+<p class="note" style="margin:6px 0 0">
+
+0を指定すると1tickで全差分を更新します。
+
+</p>
+
 </div>
+
 </div>
 
 <div style="margin-top:12px">
+
 <label>⑥ Bloxdワールド内のスクリーン左下基準座標 (X, Y, Z)</label>
+
 <div class="grid3">
-  <div><input id="posX" type="number" step="1" value="0" placeholder="X" inputmode="numeric"></div>
-  <div><input id="posY" type="number" step="1" value="10" placeholder="Y" inputmode="numeric"></div>
-  <div><input id="posZ" type="number" step="1" value="0" placeholder="Z" inputmode="numeric"></div>
-</div>
+
+<input id="posX" type="number" step="1" value="0" placeholder="X">
+
+<input id="posY" type="number" step="1" value="10" placeholder="Y">
+
+<input id="posZ" type="number" step="1" value="0" placeholder="Z">
+
 </div>
 
-<p class="note warning" style="margin-top:12px">※ 注意：数値の固定上限は撤廃していますが、高解像度・長時間の変換はブラウザのメモリ消費やBloxd側のWorld Codeサイズ制限・tick処理負荷により動作が重くなったり制限される場合があります。実環境での最大性能は未検証のため、まずは小さめのサイズからお試しください。</p>
+</div>
+
+<p class="note warning" style="margin-top:12px">
+
+※ 高解像度・長時間の動画はブラウザのメモリ、処理速度、Bloxd側のWorld Codeサイズやtick制限に影響します。まずは小さな解像度でお試しください。
+
+</p>
 
 <button id="convert" disabled>World Codeを生成する</button>
-<button id="cancel" class="secondary" style="display:none">変換を中断する</button>
+
+<button id="cancel" class="secondary hidden">変換を中断する</button>
+
 <progress id="progress" max="1" value="0"></progress>
-<div id="status">動画を選択してください。</div>
+
+<div id="status" role="status" aria-live="polite">動画を選択してください。</div>
+
+<div class="stat">
+
+<div>処理フレーム<strong id="frameStat">0 / 0</strong></div>
+
+<div>処理ブロック数<strong id="pixelStat">0</strong></div>
+
+<div>生成データ量<strong id="dataStat">0 KB</strong></div>
+
+<div>処理状態<strong id="stateStat">待機中</strong></div>
+
+</div>
+
 </section>
 
-<section class="panel"><label>⑦ 変換プレビュー</label><canvas id="preview" width="96" height="54"></canvas></section>
+<section class="panel">
 
-<section class="panel"><label>⑧ 生成されたWorld Code</label>
+<label>⑦ 変換プレビュー</label>
+
+<canvas id="preview" width="96" height="54"></canvas>
+
+</section>
+
+<section class="panel">
+
+<label>⑧ 生成されたWorld Code</label>
+
 <textarea id="output" readonly placeholder="生成が完了するとコードが表示されます。"></textarea>
+
 <button id="copy" disabled>コードをコピー</button>
+
 <button id="download" disabled>コードを .txt で保存</button>
-<p class="note">生成コードは api.setBlock() と tick(ms) が使えるBloxd.ioのWorld Code環境向けです。32bit差分圧縮により65,535ブロックを超える解像度にも対応しています。</p>
+
+<p class="note">
+
+生成コードはapi.setBlock()とtick(ms)が使用できるBloxd.ioのWorld Code環境向けです。
+
+32bit差分圧縮を採用しています。
+
+</p>
+
 </section>
-<video id="video" muted playsinline webkit-playsinline preload="auto" style="position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:0.01;pointer-events:none"></video>
+
+<video id="video" muted playsinline webkit-playsinline preload="auto"
+
+style="position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:.01;pointer-events:none"></video>
+
 </main>
 
 <script>
+
 (()=>{
-const $=id=>document.getElementById(id),file=$('file'),video=$('video'),convert=$('convert'),cancelBtn=$('cancel'),output=$('output');
-const canvas=$('preview'),ctx=canvas.getContext('2d',{willReadFrequently:true});
-let url=null,ready=false,generated='',abortFlag=false,loadTimer=null;
-const sleep=()=>new Promise(r=>setTimeout(r,0));
 
-const ALL_BLOCKS=[
-  {name:"Black Concrete",rgb:[18,20,24],group:"solid",mono:true},
-  {name:"Gray Concrete",rgb:[68,72,77],group:"solid",mono:true},
-  {name:"Light Gray Concrete",rgb:[142,145,148],group:"solid",mono:true},
-  {name:"White Concrete",rgb:[224,228,232],group:"solid",mono:true},
-  {name:"Red Concrete",rgb:[168,42,42],group:"solid",mono:false},
-  {name:"Orange Concrete",rgb:[218,105,30],group:"solid",mono:false},
-  {name:"Yellow Concrete",rgb:[228,195,42],group:"solid",mono:false},
-  {name:"Lime Concrete",rgb:[112,182,45],group:"solid",mono:false},
-  {name:"Green Concrete",rgb:[58,108,42],group:"solid",mono:false},
-  {name:"Cyan Concrete",rgb:[36,138,152],group:"solid",mono:false},
-  {name:"Light Blue Concrete",rgb:[58,158,208],group:"solid",mono:false},
-  {name:"Blue Concrete",rgb:[44,64,162],group:"solid",mono:false},
-  {name:"Purple Concrete",rgb:[118,48,164],group:"solid",mono:false},
-  {name:"Magenta Concrete",rgb:[182,58,162],group:"solid",mono:false},
-  {name:"Pink Concrete",rgb:[224,118,154],group:"solid",mono:false},
-  {name:"Brown Concrete",rgb:[104,66,42],group:"solid",mono:false},
+"use strict";
 
-  {name:"Black Wool",rgb:[26,28,32],group:"solid",mono:true},
-  {name:"Gray Wool",rgb:[78,82,86],group:"solid",mono:true},
-  {name:"Light Gray Wool",rgb:[156,158,156],group:"solid",mono:true},
-  {name:"White Wool",rgb:[236,238,238],group:"solid",mono:true},
-  {name:"Red Wool",rgb:[182,52,48],group:"solid",mono:false},
-  {name:"Orange Wool",rgb:[232,126,44],group:"solid",mono:false},
-  {name:"Yellow Wool",rgb:[238,208,64],group:"solid",mono:false},
-  {name:"Lime Wool",rgb:[128,198,58],group:"solid",mono:false},
-  {name:"Green Wool",rgb:[66,118,48],group:"solid",mono:false},
-  {name:"Cyan Wool",rgb:[46,152,164],group:"solid",mono:false},
-  {name:"Light Blue Wool",rgb:[82,176,222],group:"solid",mono:false},
-  {name:"Blue Wool",rgb:[56,78,178],group:"solid",mono:false},
-  {name:"Purple Wool",rgb:[134,64,182],group:"solid",mono:false},
-  {name:"Magenta Wool",rgb:[196,76,178],group:"solid",mono:false},
-  {name:"Pink Wool",rgb:[236,142,172],group:"solid",mono:false},
-  {name:"Brown Wool",rgb:[118,78,50],group:"solid",mono:false},
+const $=id=>document.getElementById(id);
 
-  {name:"Black Baked Clay",rgb:[42,30,28],group:"solid",mono:false},
-  {name:"Gray Baked Clay",rgb:[68,54,50],group:"solid",mono:false},
-  {name:"Light Gray Baked Clay",rgb:[138,112,102],group:"solid",mono:false},
-  {name:"White Baked Clay",rgb:[212,182,166],group:"solid",mono:false},
-  {name:"Red Baked Clay",rgb:[148,66,52],group:"solid",mono:false},
-  {name:"Orange Baked Clay",rgb:[168,88,46],group:"solid",mono:false},
-  {name:"Yellow Baked Clay",rgb:[192,142,48],group:"solid",mono:false},
-  {name:"Lime Baked Clay",rgb:[108,124,58],group:"solid",mono:false},
-  {name:"Green Baked Clay",rgb:[78,88,48],group:"solid",mono:false},
-  {name:"Cyan Baked Clay",rgb:[88,96,96],group:"solid",mono:false},
-  {name:"Light Blue Baked Clay",rgb:[116,112,142],group:"solid",mono:false},
-  {name:"Blue Baked Clay",rgb:[76,66,96],group:"solid",mono:false},
-  {name:"Purple Baked Clay",rgb:[122,74,92],group:"solid",mono:false},
-  {name:"Magenta Baked Clay",rgb:[154,92,114],group:"solid",mono:false},
-  {name:"Pink Baked Clay",rgb:[166,84,86],group:"solid",mono:false},
-  {name:"Brown Baked Clay",rgb:[82,54,40],group:"solid",mono:false},
+const file=$("file");
 
-  {name:"Black Chalk",rgb:[48,50,55],group:"solid",mono:true},
-  {name:"Gray Chalk",rgb:[106,110,115],group:"solid",mono:true},
-  {name:"Light Gray Chalk",rgb:[178,180,182],group:"solid",mono:true},
-  {name:"White Chalk",rgb:[244,245,246],group:"solid",mono:true},
-  {name:"Red Chalk",rgb:[205,102,102],group:"solid",mono:false},
-  {name:"Orange Chalk",rgb:[236,154,96],group:"solid",mono:false},
-  {name:"Yellow Chalk",rgb:[242,222,112],group:"solid",mono:false},
-  {name:"Lime Chalk",rgb:[164,214,108],group:"solid",mono:false},
-  {name:"Green Chalk",rgb:[104,154,92],group:"solid",mono:false},
-  {name:"Cyan Chalk",rgb:[96,184,192],group:"solid",mono:false},
-  {name:"Light Blue Chalk",rgb:[132,198,232],group:"solid",mono:false},
-  {name:"Blue Chalk",rgb:[104,124,205],group:"solid",mono:false},
-  {name:"Purple Chalk",rgb:[164,112,205],group:"solid",mono:false},
-  {name:"Magenta Chalk",rgb:[214,124,198],group:"solid",mono:false},
-  {name:"Pink Chalk",rgb:[242,172,196],group:"solid",mono:false},
-  {name:"Brown Chalk",rgb:[148,112,88],group:"solid",mono:false},
+const video=$("video");
 
-  {name:"Black Planks",rgb:[34,32,34],group:"extra",mono:true},
-  {name:"Gray Planks",rgb:[86,84,82],group:"extra",mono:true},
-  {name:"Light Gray Planks",rgb:[154,150,144],group:"extra",mono:true},
-  {name:"White Planks",rgb:[218,214,206],group:"extra",mono:true},
-  {name:"Red Planks",rgb:[158,56,52],group:"extra",mono:false},
-  {name:"Orange Planks",rgb:[198,108,46],group:"extra",mono:false},
-  {name:"Yellow Planks",rgb:[212,182,62],group:"extra",mono:false},
-  {name:"Lime Planks",rgb:[122,174,58],group:"extra",mono:false},
-  {name:"Green Planks",rgb:[68,112,52],group:"extra",mono:false},
-  {name:"Cyan Planks",rgb:[52,136,144],group:"extra",mono:false},
-  {name:"Light Blue Planks",rgb:[88,162,198],group:"extra",mono:false},
-  {name:"Blue Planks",rgb:[58,76,158],group:"extra",mono:false},
-  {name:"Purple Planks",rgb:[118,62,158],group:"extra",mono:false},
-  {name:"Magenta Planks",rgb:[174,72,154],group:"extra",mono:false},
-  {name:"Pink Planks",rgb:[212,132,158],group:"extra",mono:false},
-  {name:"Brown Planks",rgb:[112,76,48],group:"extra",mono:false},
-  {name:"Maple Wood Planks",rgb:[168,134,84],group:"extra",mono:false},
-  {name:"Pine Wood Planks",rgb:[196,164,112],group:"extra",mono:false},
-  {name:"Plum Wood Planks",rgb:[126,64,68],group:"extra",mono:false},
-  {name:"Cedar Wood Planks",rgb:[156,92,62],group:"extra",mono:false},
-  {name:"Aspen Wood Planks",rgb:[214,198,156],group:"extra",mono:false},
-  {name:"Cherry Wood Planks",rgb:[186,116,104],group:"extra",mono:false},
-  {name:"Palm Wood Planks",rgb:[182,146,96],group:"extra",mono:false},
-  {name:"Pear Wood Planks",rgb:[176,154,108],group:"extra",mono:false},
+const convert=$("convert");
 
-  {name:"Snow",rgb:[248,250,252],group:"extra",mono:true},
-  {name:"Chalk",rgb:[234,234,230],group:"extra",mono:true},
-  {name:"Marble",rgb:[226,226,228],group:"extra",mono:true},
-  {name:"Diorite",rgb:[188,188,190],group:"extra",mono:true},
-  {name:"Smooth Stone",rgb:[148,150,152],group:"extra",mono:true},
-  {name:"Andesite",rgb:[130,132,134],group:"extra",mono:true},
-  {name:"Stone",rgb:[118,120,122],group:"extra",mono:true},
-  {name:"Cobblestone",rgb:[104,106,108],group:"extra",mono:true},
-  {name:"Deepslate",rgb:[64,66,72],group:"extra",mono:true},
-  {name:"Blackstone",rgb:[42,40,46],group:"extra",mono:true},
-  {name:"Block of Coal",rgb:[28,28,30],group:"extra",mono:true},
-  {name:"Obsidian",rgb:[24,18,34],group:"extra",mono:false},
-  {name:"Block of Iron",rgb:[216,216,218],group:"extra",mono:false},
-  {name:"Block of Gold",rgb:[242,204,56],group:"extra",mono:false},
-  {name:"Block of Diamond",rgb:[96,228,218],group:"extra",mono:false},
-  {name:"Block of Emerald",rgb:[52,196,94],group:"extra",mono:false},
-  {name:"Block of Lapis Lazuli",rgb:[38,68,168],group:"extra",mono:false},
-  {name:"Block of Ruby",rgb:[188,36,56],group:"extra",mono:false},
-  {name:"Block of Amethyst",rgb:[148,88,198],group:"extra",mono:false},
-  {name:"Sandstone",rgb:[216,204,152],group:"extra",mono:false},
-  {name:"Red Sandstone",rgb:[178,94,52],group:"extra",mono:false},
-  {name:"Yellowstone",rgb:[214,192,84],group:"extra",mono:false},
-  {name:"Granite",rgb:[152,106,92],group:"extra",mono:false},
-  {name:"Clay",rgb:[156,162,172],group:"extra",mono:false},
-  {name:"Dirt",rgb:[126,90,62],group:"extra",mono:false},
-  {name:"Bricks",rgb:[152,74,58],group:"extra",mono:false}
-];
+const cancelBtn=$("cancel");
 
-function getActivePalette(){
-  const colorMode=$('colorMode').value;
-  const paletteMode=$('paletteMode').value;
-  let list=ALL_BLOCKS;
-  if(paletteMode==='concrete')list=ALL_BLOCKS.slice(0,16);
-  else if(paletteMode==='solid')list=ALL_BLOCKS.filter(b=>b.group==='solid');
+const output=$("output");
 
-  if(colorMode==='mono'){
-    list=list.filter(b=>b.mono);
-  }
-  return list.map(b=>{
-    const lum=0.299*b.rgb[0]+0.587*b.rgb[1]+0.114*b.rgb[2];
-    return {name:b.name,rgb:b.rgb,lum};
-  });
+const canvas=$("preview");
+
+const ctx=canvas.getContext("2d",{willReadFrequently:true});
+
+let url=null;
+
+let ready=false;
+
+let generated="";
+
+let abortFlag=false;
+
+let loadTimer=null;
+
+let converting=false;
+
+const sleep=()=>new Promise(resolve=>setTimeout(resolve,0));
+
+function status(message){
+
+  $("status").textContent=message;
+
 }
 
-function nearestColor(r,g,b,palette){
-  let best=0,bestD=Infinity;
-  for(let i=0;i<palette.length;i++){
-    const c=palette[i].rgb;
-    const rmean=(r+c[0])*0.5;
-    const dr=r-c[0],dg=g-c[1],db=b-c[2];
-    const d=(((512+rmean)*dr*dr)>>8) + 4*dg*dg + (((767-rmean)*db*db)>>8);
-    if(d<bestD){bestD=d;best=i;}
+function setState(value){
+
+  $("stateStat").textContent=value;
+
+}
+
+function formatBytes(n){
+
+  if(!Number.isFinite(n)||n<=0)return "0 KB";
+
+  if(n<1024*1024)return (n/1024).toFixed(1)+" KB";
+
+  return (n/1024/1024).toFixed(2)+" MB";
+
+}
+
+function numberInput(id,defaultValue){
+
+  const n=Number($(id).value);
+
+  return Number.isFinite(n)?n:defaultValue;
+
+}
+
+/* --------------------------------------------------
+
+   ブロックパレット
+
+-------------------------------------------------- */
+
+const ALL_BLOCKS=[];
+
+const COLORS=[
+
+["Black",[18,20,24],true],
+
+["Gray",[68,72,77],true],
+
+["Light Gray",[142,145,148],true],
+
+["White",[224,228,232],true],
+
+["Red",[168,42,42],false],
+
+["Orange",[218,105,30],false],
+
+["Yellow",[228,195,42],false],
+
+["Lime",[112,182,45],false],
+
+["Green",[58,108,42],false],
+
+["Cyan",[36,138,152],false],
+
+["Light Blue",[58,158,208],false],
+
+["Blue",[44,64,162],false],
+
+["Purple",[118,48,164],false],
+
+["Magenta",[182,58,162],false],
+
+["Pink",[224,118,154],false],
+
+["Brown",[104,66,42],false]
+
+];
+
+const MATERIALS=[
+
+{
+
+name:"Concrete",
+
+adjust:[0,0,0],
+
+group:"solid",
+
+mono:true
+
+},
+
+{
+
+name:"Wool",
+
+adjust:[12,10,8],
+
+group:"solid",
+
+mono:true
+
+},
+
+{
+
+name:"Baked Clay",
+
+adjust:[-12,-16,-18],
+
+group:"solid",
+
+mono:false
+
+},
+
+{
+
+name:"Chalk",
+
+adjust:[24,26,28],
+
+group:"solid",
+
+mono:true
+
+},
+
+{
+
+name:"Planks",
+
+adjust:[-8,-6,-8],
+
+group:"extra",
+
+mono:true
+
+}
+
+];
+
+for(const material of MATERIALS){
+
+  for(const color of COLORS){
+
+    const rgb=color[1].map((v,i)=>
+
+      Math.max(0,Math.min(255,v+material.adjust[i]))
+
+    );
+
+    ALL_BLOCKS.push({
+
+      name:color[0]+" "+material.name,
+
+      rgb,
+
+      group:material.group,
+
+      mono:material.mono&&color[2]
+
+    });
+
   }
+
+}
+
+const EXTRA_BLOCKS=[
+
+["Snow",[248,250,252],true],
+
+["Chalk",[234,234,230],true],
+
+["Marble",[226,226,228],true],
+
+["Diorite",[188,188,190],true],
+
+["Smooth Stone",[148,150,152],true],
+
+["Andesite",[130,132,134],true],
+
+["Stone",[118,120,122],true],
+
+["Cobblestone",[104,106,108],true],
+
+["Deepslate",[64,66,72],true],
+
+["Blackstone",[42,40,46],true],
+
+["Block of Coal",[28,28,30],true],
+
+["Obsidian",[24,18,34],false],
+
+["Block of Iron",[216,216,218],false],
+
+["Block of Gold",[242,204,56],false],
+
+["Block of Diamond",[96,228,218],false],
+
+["Block of Emerald",[52,196,94],false],
+
+["Block of Lapis Lazuli",[38,68,168],false],
+
+["Block of Ruby",[188,36,56],false],
+
+["Block of Amethyst",[148,88,198],false],
+
+["Sandstone",[216,204,152],false],
+
+["Red Sandstone",[178,94,52],false],
+
+["Yellowstone",[214,192,84],false],
+
+["Granite",[152,106,92],false],
+
+["Clay",[156,162,172],false],
+
+["Dirt",[126,90,62],false],
+
+["Bricks",[152,74,58],false],
+
+["Maple Wood Planks",[168,134,84],false],
+
+["Pine Wood Planks",[196,164,112],false],
+
+["Plum Wood Planks",[126,64,68],false],
+
+["Cedar Wood Planks",[156,92,62],false],
+
+["Aspen Wood Planks",[214,198,156],false],
+
+["Cherry Wood Planks",[186,116,104],false],
+
+["Palm Wood Planks",[182,146,96],false],
+
+["Pear Wood Planks",[176,154,108],false]
+
+];
+
+for(const b of EXTRA_BLOCKS){
+
+  ALL_BLOCKS.push({
+
+    name:b[0],
+
+    rgb:b[1],
+
+    group:"extra",
+
+    mono:b[2]
+
+  });
+
+}
+
+function getActivePalette(){
+
+  const colorMode=$("colorMode").value;
+
+  const paletteMode=$("paletteMode").value;
+
+  let list=ALL_BLOCKS;
+
+  if(paletteMode==="concrete"){
+
+    list=ALL_BLOCKS.filter(b=>b.name.endsWith("Concrete"));
+
+  }else if(paletteMode==="solid"){
+
+    list=ALL_BLOCKS.filter(b=>b.group==="solid");
+
+  }
+
+  if(colorMode==="mono"){
+
+    list=list.filter(b=>b.mono);
+
+  }
+
+  return list.map(b=>({
+
+    name:b.name,
+
+    rgb:b.rgb,
+
+    lum:0.299*b.rgb[0]+0.587*b.rgb[1]+0.114*b.rgb[2]
+
+  }));
+
+}
+
+/* --------------------------------------------------
+
+   カラー検索
+
+-------------------------------------------------- */
+
+function nearestColor(r,g,b,palette){
+
+  let best=0;
+
+  let bestD=Infinity;
+
+  for(let i=0;i<palette.length;i++){
+
+    const c=palette[i].rgb;
+
+    const rmean=(r+c[0])*0.5;
+
+    const dr=r-c[0];
+
+    const dg=g-c[1];
+
+    const db=b-c[2];
+
+    const d=
+
+      (((512+rmean)*dr*dr)>>8)+
+
+      4*dg*dg+
+
+      (((767-rmean)*db*db)>>8);
+
+    if(d<bestD){
+
+      bestD=d;
+
+      best=i;
+
+    }
+
+  }
+
   return best;
+
 }
 
 function nearestGray(lum,palette){
-  let best=0,bestD=Infinity;
+
+  let best=0;
+
+  let bestD=Infinity;
+
   for(let i=0;i<palette.length;i++){
+
     const d=Math.abs(lum-palette[i].lum);
-    if(d<bestD){bestD=d;best=i;}
+
+    if(d<bestD){
+
+      bestD=d;
+
+      best=i;
+
+    }
+
   }
+
   return best;
+
 }
 
-$('width').addEventListener('input',()=>{
-  if(!$('lockRatio').checked||!ready||!video.videoWidth)return;
-  const w=Math.max(1,Math.round(Number($('width').value)||1));
-  $('height').value=Math.max(1,Math.round(w*(video.videoHeight/video.videoWidth)));
-});
-$('height').addEventListener('input',()=>{
-  if(!$('lockRatio').checked||!ready||!video.videoHeight)return;
-  const h=Math.max(1,Math.round(Number($('height').value)||1));
-  $('width').value=Math.max(1,Math.round(h*(video.videoWidth/video.videoHeight)));
+/* --------------------------------------------------
+
+   縦横比
+
+-------------------------------------------------- */
+
+$("width").addEventListener("input",()=>{
+
+  if(!$("lockRatio").checked||!ready||!video.videoWidth)return;
+
+  const w=Math.max(1,Math.floor(numberInput("width",96)));
+
+  $("height").value=Math.max(
+
+    1,
+
+    Math.round(w*video.videoHeight/video.videoWidth)
+
+  );
+
 });
 
+$("height").addEventListener("input",()=>{
+
+  if(!$("lockRatio").checked||!ready||!video.videoHeight)return;
+
+  const h=Math.max(1,Math.floor(numberInput("height",54)));
+
+  $("width").value=Math.max(
+
+    1,
+
+    Math.round(h*video.videoWidth/video.videoHeight)
+
+  );
+
+});
+
+/* --------------------------------------------------
+
+   動画読み込み
+
+-------------------------------------------------- */
+
 function handleVideoReady(fileName){
+
   if(ready)return;
+
   if(video.videoWidth>0&&video.videoHeight>0){
+
     clearTimeout(loadTimer);
+
     ready=true;
+
     convert.disabled=false;
-    if($('lockRatio').checked){
-      const w=Math.max(1,Math.round(Number($('width').value)||96));
-      $('height').value=Math.max(1,Math.round(w*(video.videoHeight/video.videoWidth)));
+
+    if($("lockRatio").checked){
+
+      const w=Math.max(1,Math.floor(numberInput("width",96)));
+
+      $("height").value=Math.max(
+
+        1,
+
+        Math.round(w*video.videoHeight/video.videoWidth)
+
+      );
+
     }
-    const durText=Number.isFinite(video.duration)&&video.duration>0?`${video.duration.toFixed(2)}秒`:'不明（変換秒数を指定してください）';
-    $('videoInfo').textContent=`${fileName} | 元解像度: ${video.videoWidth}×${video.videoHeight} | 長さ: ${durText}`;
-    $('status').textContent='準備完了。「World Codeを生成する」を押してください。';
+
+    const duration=Number.isFinite(video.duration)
+
+      ?video.duration.toFixed(2)+"秒"
+
+      :"不明";
+
+    $("videoInfo").textContent=
+
+      fileName+
+
+      " | 元解像度: "+
+
+      video.videoWidth+"×"+video.videoHeight+
+
+      " | 長さ: "+duration;
+
+    status("準備完了。「World Codeを生成する」を押してください。");
+
+    setState("準備完了");
+
   }
+
 }
 
 function onFileSelected(){
+
+  if(converting)return;
+
   clearTimeout(loadTimer);
-  ready=false;convert.disabled=true;output.value='';generated='';$('copy').disabled=true;$('download').disabled=true;
+
+  ready=false;
+
+  convert.disabled=true;
+
+  output.value="";
+
+  generated="";
+
+  $("copy").disabled=true;
+
+  $("download").disabled=true;
+
   const f=file.files&&file.files[0];
-  if(!f){$('videoInfo').textContent='動画を選択してください。';return;}
-  if(url)URL.revokeObjectURL(url);
+
+  if(!f){
+
+    $("videoInfo").textContent="動画を選択してください。";
+
+    return;
+
+  }
+
+  if(url){
+
+    URL.revokeObjectURL(url);
+
+    url=null;
+
+  }
+
+  if(!f.type.startsWith("video/")&&
+
+     !/\.(mp4|mov|webm|m4v|mkv|avi)$/i.test(f.name)){
+
+    status("動画ファイルを選択してください。");
+
+    return;
+
+  }
+
   url=URL.createObjectURL(f);
-  $('status').textContent='動画情報を読み込み中…（数秒かかる場合があります）';
-  $('videoInfo').textContent='選択: '+f.name;
+
+  status("動画情報を読み込み中…");
+
+  $("videoInfo").textContent="選択: "+f.name;
 
   const onReady=()=>handleVideoReady(f.name);
+
   video.onloadedmetadata=onReady;
+
   video.onloadeddata=onReady;
+
   video.oncanplay=onReady;
-  video.onresize=onReady;
+
   video.onerror=()=>{
+
     clearTimeout(loadTimer);
+
     ready=false;
+
     convert.disabled=true;
-    $('status').textContent='動画を読み込めませんでした。このブラウザが対応していない形式の可能性があります（MP4 / H.264 形式をお試しください）。';
+
+    status("動画を読み込めませんでした。MP4 / H.264形式をお試しください。");
+
+    setState("読み込みエラー");
+
   };
 
   video.src=url;
+
   video.load();
 
-  // モバイルブラウザ等でイベントが発火しない場合に備えたフォールバック確認
   let checks=0;
+
   const poll=()=>{
+
     if(ready)return;
-    if(video.readyState>=1&&video.videoWidth>0){
+
+    if(video.readyState>=2&&video.videoWidth>0){
+
       onReady();
+
       return;
+
     }
+
     checks++;
-    if(checks<40){
+
+    if(checks<60){
+
       loadTimer=setTimeout(poll,250);
+
     }else{
-      // メタデータサイズ取得に失敗してもファイルが選択されていれば生成ボタンを有効化（ユーザー操作で再試行可能にする）
-      ready=true;
-      convert.disabled=false;
-      $('status').textContent='動画サイズの自動取得がタイムアウトしました。そのまま「World Codeを生成する」を押して変換を試すことができます。';
+
+      ready=false;
+
+      convert.disabled=true;
+
+      status("動画の読み込みがタイムアウトしました。別の動画形式をお試しください。");
+
+      setState("読み込みエラー");
+
     }
+
   };
+
   loadTimer=setTimeout(poll,250);
+
 }
 
-file.addEventListener('change',onFileSelected);
-file.addEventListener('input',onFileSelected);
+file.addEventListener("change",onFileSelected);
 
-// ページ再読み込み時にブラウザが選択ファイルを復元していた場合も自動検知
-if(file.files&&file.files[0]){
-  onFileSelected();
-}
+/* --------------------------------------------------
 
-function seek(t){return new Promise((resolve,reject)=>{
-  const maxT=Number.isFinite(video.duration)&&video.duration>0?Math.max(0,video.duration-0.01):t;
-  const target=Math.min(t,maxT);
-  if(video.readyState>=2&&Math.abs(video.currentTime-target)<0.001){resolve();return;}
-  let settled=false;
-  let timer=null;
-  const clean=()=>{
-    clearTimeout(timer);
-    video.removeEventListener('seeked',done);
-    video.removeEventListener('error',bad);
-  };
-  const done=()=>{if(settled)return;settled=true;clean();resolve();};
-  const bad=()=>{if(settled)return;settled=true;clean();reject(Error('動画フレームの読み込みに失敗しました'));};
-  video.addEventListener('seeked',done,{once:true});
-  video.addEventListener('error',bad,{once:true});
-  timer=setTimeout(()=>{if(!settled){settled=true;clean();resolve();}},3000);
-  video.currentTime=target;
-});}
+   シーク処理
 
-async function makeDeltaData(frames,pixelCount){
-  const CHUNK_LIMIT=65536;
-  const byteChunks=[];
-  let buf=new Uint8Array(CHUNK_LIMIT);
-  let ptr=0;
+-------------------------------------------------- */
 
-  const pushByte=b=>{
-    buf[ptr++]=b&255;
-    if(ptr>=CHUNK_LIMIT){
-      byteChunks.push(buf);
-      buf=new Uint8Array(CHUNK_LIMIT);
-      ptr=0;
+function seek(t){
+
+  return new Promise((resolve,reject)=>{
+
+    if(abortFlag){
+
+      reject(Error("変換が中断されました。"));
+
+      return;
+
     }
-  };
-  const pushU32=v=>{
-    pushByte(v);
-    pushByte(v>>>8);
-    pushByte(v>>>16);
-    pushByte(v>>>24);
-  };
 
-  let previous=null;
-  for(let f=0;f<frames.length;f++){
-    if(abortFlag)throw Error('変換が中断されました。');
-    const frame=frames[f];
-    let count=0;
-    for(let i=0;i<pixelCount;i++)if(previous===null||frame[i]!==previous[i])count++;
-    pushU32(count);
-    for(let i=0;i<pixelCount;i++)if(previous===null||frame[i]!==previous[i]){
-      pushU32(i);
-      pushByte(frame[i]);
-    }
-    previous=frame;
-    if(f%30===0){
-      $('status').textContent=`32bit差分圧縮中… (${f+1}/${frames.length}フレーム)`;
-      await sleep();
-    }
-  }
-  if(ptr>0)byteChunks.push(buf.subarray(0,ptr));
+    if(!Number.isFinite(t)||t<0){
 
-  const blob=new Blob(byteChunks,{type:'application/octet-stream'});
-  return await new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>{
-      const res=String(reader.result||'');
-      const comma=res.indexOf(',');
-      resolve(comma>=0?res.slice(comma+1):res);
+      reject(Error("不正なフレーム時刻です。"));
+
+      return;
+
+    }
+
+    const maxT=Number.isFinite(video.duration)&&video.duration>0
+
+      ?Math.max(0,video.duration-0.01)
+
+      :t;
+
+    const target=Math.min(t,maxT);
+
+    if(video.readyState>=2&&Math.abs(video.currentTime-target)<0.001){
+
+      resolve();
+
+      return;
+
+    }
+
+    let settled=false;
+
+    let timer=null;
+
+    let abortTimer=null;
+
+    const clean=()=>{
+
+      clearTimeout(timer);
+
+      clearInterval(abortTimer);
+
+      video.removeEventListener("seeked",done);
+
+      video.removeEventListener("error",bad);
+
     };
-    reader.onerror=()=>reject(Error('Base64エンコードに失敗しました。解像度や秒数を下げてお試しください。'));
-    reader.readAsDataURL(blob);
+
+    const done=()=>{
+
+      if(settled)return;
+
+      settled=true;
+
+      clean();
+
+      resolve();
+
+    };
+
+    const bad=()=>{
+
+      if(settled)return;
+
+      settled=true;
+
+      clean();
+
+      reject(Error("動画フレームの読み込みに失敗しました。"));
+
+    };
+
+    video.addEventListener("seeked",done,{once:true});
+
+    video.addEventListener("error",bad,{once:true});
+
+    abortTimer=setInterval(()=>{
+
+      if(abortFlag){
+
+        if(settled)return;
+
+        settled=true;
+
+        clean();
+
+        reject(Error("変換が中断されました。"));
+
+      }
+
+    },100);
+
+    timer=setTimeout(()=>{
+
+      if(settled)return;
+
+      settled=true;
+
+      clean();
+
+      reject(Error("フレーム取得がタイムアウトしました。動画形式や解像度を確認してください。"));
+
+    },10000);
+
+    try{
+
+      video.currentTime=target;
+
+    }catch(e){
+
+      if(!settled){
+
+        settled=true;
+
+        clean();
+
+        reject(e);
+
+      }
+
+    }
+
   });
+
 }
+
+/* --------------------------------------------------
+
+   差分圧縮ストリーム
+
+-------------------------------------------------- */
+
+class DeltaWriter{
+
+  constructor(){
+
+    this.chunkSize=65536;
+
+    this.chunks=[];
+
+    this.buffer=new Uint8Array(this.chunkSize);
+
+    this.ptr=0;
+
+    this.previous=null;
+
+    this.pixelCount=0;
+
+  }
+
+  pushByte(value){
+
+    this.buffer[this.ptr++]=value&255;
+
+    if(this.ptr>=this.chunkSize){
+
+      this.chunks.push(this.buffer);
+
+      this.buffer=new Uint8Array(this.chunkSize);
+
+      this.ptr=0;
+
+    }
+
+  }
+
+  pushU32(value){
+
+    this.pushByte(value);
+
+    this.pushByte(value>>>8);
+
+    this.pushByte(value>>>16);
+
+    this.pushByte(value>>>24);
+
+  }
+
+  addFrame(frame){
+
+    if(this.previous&&frame.length!==this.previous.length){
+
+      throw Error("フレームサイズが一致しません。");
+
+    }
+
+    let count=0;
+
+    for(let i=0;i<frame.length;i++){
+
+      if(!this.previous||frame[i]!==this.previous[i]){
+
+        count++;
+
+      }
+
+    }
+
+    this.pushU32(count);
+
+    for(let i=0;i<frame.length;i++){
+
+      if(!this.previous||frame[i]!==this.previous[i]){
+
+        this.pushU32(i);
+
+        this.pushByte(frame[i]);
+
+      }
+
+    }
+
+    this.previous=frame;
+
+    this.pixelCount=frame.length;
+
+  }
+
+  async toBase64(){
+
+    if(this.ptr>0){
+
+      this.chunks.push(this.buffer.subarray(0,this.ptr));
+
+    }
+
+    const blob=new Blob(this.chunks,{
+
+      type:"application/octet-stream"
+
+    });
+
+    this.chunks.length=0;
+
+    return new Promise((resolve,reject)=>{
+
+      const reader=new FileReader();
+
+      reader.onload=()=>{
+
+        const result=String(reader.result||"");
+
+        const comma=result.indexOf(",");
+
+        if(comma<0){
+
+          reject(Error("Base64変換に失敗しました。"));
+
+          return;
+
+        }
+
+        resolve(result.slice(comma+1));
+
+      };
+
+      reader.onerror=()=>{
+
+        reject(Error("Base64変換に失敗しました。"));
+
+      };
+
+      reader.readAsDataURL(blob);
+
+    });
+
+  }
+
+}
+
+/* --------------------------------------------------
+
+   World Code生成
+
+-------------------------------------------------- */
 
 function makePlayerCode(data,w,h,fps,frameCount,palette,budget,px,py,pz,colorMode){
+
   const blocks=palette.map(c=>c.name);
+
   const parts=[];
+
   for(let i=0;i<data.length;i+=120){
+
     parts.push(JSON.stringify(data.slice(i,i+120)));
+
   }
-  const dataLiteral=parts.length?parts.join(" +
-"):'""';
-  return `// Bloxd Unlimited Multi-Block Video Player (${colorMode==="mono"?"Monochrome":"Color"})
-// Resolution: ${w}x${h} | FPS: ${fps} | Frames: ${frameCount} | Blocks: ${blocks.length}
-var VID_W=${w}, VID_H=${h}, VID_FPS=${fps};
-var VID_FRAME_MS=1000/VID_FPS, VID_FRAME_COUNT=${frameCount};
-var VID_X=${px}, VID_Y=${py}, VID_Z=${pz}, VID_BUDGET=${budget};
+
+  const dataLiteral=parts.length
+
+    ?parts.join(" +\n")
+
+    :'""';
+
+  return `// Bloxd Unlimited Multi-Block Video Player
+
+// Mode: ${colorMode==="mono"?"Monochrome":"Color"}
+
+// Resolution: ${w}x${h}
+
+// FPS: ${fps}
+
+// Frames: ${frameCount}
+
+// Palette: ${blocks.length}
+
+var VID_W=${w};
+
+var VID_H=${h};
+
+var VID_FPS=${fps};
+
+var VID_FRAME_MS=1000/VID_FPS;
+
+var VID_FRAME_COUNT=${frameCount};
+
+var VID_X=${px};
+
+var VID_Y=${py};
+
+var VID_Z=${pz};
+
+var VID_BUDGET=${budget};
+
 var VID_BLOCKS=${JSON.stringify(blocks)};
+
 var VID_DATA=${dataLiteral};
 
+// Base64 decoder
+
 var VID_ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-var VID_BIN="", VID_ACC=0, VID_BITS=0;
+
+var VID_BIN="";
+
+var VID_ACC=0;
+
+var VID_BITS=0;
+
 for(var j=0;j<VID_DATA.length;j++){
-  var ch=VID_DATA.charAt(j);if(ch==="=")break;
-  var v=VID_ALPHA.indexOf(ch);if(v<0)continue;
-  VID_ACC=(VID_ACC<<6)|v;VID_BITS+=6;
-  if(VID_BITS>=8){VID_BITS-=8;VID_BIN+=String.fromCharCode((VID_ACC>>VID_BITS)&255);}
+
+  var ch=VID_DATA.charAt(j);
+
+  if(ch==="=")break;
+
+  var v=VID_ALPHA.indexOf(ch);
+
+  if(v<0)continue;
+
+  VID_ACC=(VID_ACC<<6)|v;
+
+  VID_BITS+=6;
+
+  if(VID_BITS>=8){
+
+    VID_BITS-=8;
+
+    VID_BIN+=String.fromCharCode((VID_ACC>>VID_BITS)&255);
+
+  }
+
 }
+
+// Read 32-bit unsigned integer
 
 function vidU32(p){
-  return (VID_BIN.charCodeAt(p)|(VID_BIN.charCodeAt(p+1)<<8)|(VID_BIN.charCodeAt(p+2)<<16)|(VID_BIN.charCodeAt(p+3)<<24))>>>0;
+
+  return (
+
+    VID_BIN.charCodeAt(p)|
+
+    (VID_BIN.charCodeAt(p+1)<<8)|
+
+    (VID_BIN.charCodeAt(p+2)<<16)|
+
+    (VID_BIN.charCodeAt(p+3)<<24)
+
+  )>>>0;
+
 }
 
-var vidOffsets=[], vidPtr=0;
+// Frame index table
+
+var vidOffsets=[];
+
+var vidPtr=0;
+
 for(var fi=0;fi<VID_FRAME_COUNT;fi++){
+
   vidOffsets.push(vidPtr);
+
   var cnt=vidU32(vidPtr);
+
   vidPtr+=4+cnt*5;
+
 }
 
-var vidFrame=0, vidTimer=0, vidQueue=[], vidQueuePos=0;
+// Playback state
+
+var vidFrame=0;
+
+var vidTimer=0;
+
+var vidQueue=[];
+
+var vidQueuePos=0;
+
 function vidLoadFrame(frameIndex){
+
   var ptr=vidOffsets[frameIndex];
-  var cnt=vidU32(ptr); ptr+=4;
+
+  var cnt=vidU32(ptr);
+
+  ptr+=4;
+
   vidQueue=[];
+
   for(var k=0;k<cnt;k++){
+
     var index=vidU32(ptr);
+
     var color=VID_BIN.charCodeAt(ptr+4);
+
     ptr+=5;
+
     vidQueue.push([index,color]);
+
   }
+
   vidQueuePos=0;
+
 }
+
+// First frame
 
 vidLoadFrame(0);
+
+// Playback
+
 tick=(ms)=>{
+
+  if(!Number.isFinite(ms)||ms<0)ms=0;
+
   vidTimer+=ms;
-  if(vidQueuePos>=vidQueue.length&&vidTimer>=VID_FRAME_MS){
-    vidTimer%=VID_FRAME_MS;
+
+  // Catch up multiple frames if necessary
+
+  var safety=0;
+
+  while(
+
+    vidQueuePos>=vidQueue.length&&
+
+    vidTimer>=VID_FRAME_MS&&
+
+    safety<VID_FRAME_COUNT
+
+  ){
+
+    vidTimer-=VID_FRAME_MS;
+
     vidFrame=(vidFrame+1)%VID_FRAME_COUNT;
+
     vidLoadFrame(vidFrame);
+
+    safety++;
+
   }
+
   var done=0;
-  while(vidQueuePos<vidQueue.length&&(VID_BUDGET===0||done<VID_BUDGET)){
-    var item=vidQueue[vidQueuePos], i=item[0], color=item[1];
-    var x=i%VID_W, y=Math.floor(i/VID_W);
-    api.setBlock(VID_X+x, VID_Y+VID_H-1-y, VID_Z, VID_BLOCKS[color]);
-    vidQueuePos++; done++;
+
+  while(
+
+    vidQueuePos<vidQueue.length&&
+
+    (VID_BUDGET===0||done<VID_BUDGET)
+
+  ){
+
+    var item=vidQueue[vidQueuePos];
+
+    var i=item[0];
+
+    var color=item[1];
+
+    var x=i%VID_W;
+
+    var y=Math.floor(i/VID_W);
+
+    api.setBlock(
+
+      VID_X+x,
+
+      VID_Y+VID_H-1-y,
+
+      VID_Z,
+
+      VID_BLOCKS[color]
+
+    );
+
+    vidQueuePos++;
+
+    done++;
+
   }
+
 };
+
 `;
+
 }
 
-cancelBtn.addEventListener('click',()=>{
-  abortFlag=true;
-  cancelBtn.disabled=true;
-  $('status').textContent='中断処理中…';
-});
+/* --------------------------------------------------
 
-convert.addEventListener('click',async()=>{
-  if(!file.files||!file.files[0]){$('status').textContent='動画ファイルを選択してください。';return;}
-  const vw=video.videoWidth||16;
-  const vh=video.videoHeight||9;
-  const w=Math.max(1,Math.floor(Number($('width').value)));
-  const h=Math.max(1,Math.floor(Number($('height').value)));
-  const fps=Number($('fps').value);
-  if(!Number.isFinite(fps)||fps<=0){$('status').textContent='FPSは0より大きい数値を入力してください。';return;}
+   フレーム変換
 
-  const secInput=Number($('seconds').value);
-  const rawDur=Number.isFinite(video.duration)&&video.duration>0?video.duration:10;
-  const duration=(!Number.isFinite(secInput)||secInput<=0)?rawDur:Math.min(rawDur,secInput);
-  const frameCount=Math.max(1,Math.floor(duration*fps));
-  const pixelCount=w*h;
-  const totalPixels=frameCount*pixelCount;
+-------------------------------------------------- */
 
-  if(totalPixels>10_000_000){
-    if(!confirm(`総処理ピクセル数が約${Math.round(totalPixels/10000)}万ピクセルと非常に大きいため、ブラウザのメモリ不足や長時間停止が発生する可能性があります。続行しますか？`))return;
+function validateSettings(){
+
+  const w=numberInput("width",NaN);
+
+  const h=numberInput("height",NaN);
+
+  const fps=numberInput("fps",NaN);
+
+  const seconds=numberInput("seconds",NaN);
+
+  const speed=numberInput("speed",NaN);
+
+  if(!Number.isSafeInteger(w)||w<1){
+
+    throw Error("横幅は1以上の整数を入力してください。");
+
   }
 
-  const colorMode=$('colorMode').value;
-  const palette=getActivePalette();
-  const useDither=$('dither').checked;
-  const budget=Math.max(0,Math.floor(Number($('speed').value)||0));
-  const px=Math.floor(Number($('posX').value)||0);
-  const py=Math.floor(Number($('posY').value)||0);
-  const pz=Math.floor(Number($('posZ').value)||0);
+  if(!Number.isSafeInteger(h)||h<1){
 
-  abortFlag=false;
-  convert.disabled=true;
-  cancelBtn.style.display='block';
-  cancelBtn.disabled=false;
-  $('copy').disabled=true;$('download').disabled=true;output.value='';generated='';
-  $('progress').max=frameCount;$('progress').value=0;
+    throw Error("高さは1以上の整数を入力してください。");
 
-  const frames=[];
-  const colorBuf=useDither&&colorMode==='color'?new Float32Array(pixelCount*3):null;
-  const grayBuf=useDither&&colorMode==='mono'?new Float32Array(pixelCount):null;
+  }
 
-  try{
-    canvas.width=w;canvas.height=h;
-    for(let f=0;f<frameCount;f++){
-      if(abortFlag)throw Error('変換がユーザーにより中断されました。');
-      await seek(f/fps);
-      ctx.clearRect(0,0,w,h);
-      const curW=video.videoWidth||vw;
-      const curH=video.videoHeight||vh;
-      const scale=Math.min(w/curW,h/curH);
-      const dw=Math.max(1,Math.round(curW*scale)),dh=Math.max(1,Math.round(curH*scale));
-      const dx=Math.floor((w-dw)/2),dy=Math.floor((h-dh)/2);
-      ctx.fillStyle='black';ctx.fillRect(0,0,w,h);ctx.drawImage(video,dx,dy,dw,dh);
+  if(!Number.isFinite(fps)||fps<=0){
 
-      const d=ctx.getImageData(0,0,w,h).data;
-      const indices=new Uint8Array(pixelCount);
+    throw Error("FPSは0より大きい数値を入力してください。");
 
-      if(colorMode==='mono'){
-        if(useDither){
-          for(let p=0,i=0;p<pixelCount;p++,i+=4){
-            grayBuf[p]=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
-          }
-          for(let y=0;y<h;y++){
-            for(let x=0;x<w;x++){
-              const p=y*w+x;
-              const oldVal=Math.max(0,Math.min(255,grayBuf[p]));
-              const idx=nearestGray(oldVal,palette);
-              indices[p]=idx;
-              const err=oldVal-palette[idx].lum;
-              if(x+1<w)grayBuf[p+1]+=err*7/16;
-              if(y+1<h){
-                if(x>0)grayBuf[p+w-1]+=err*3/16;
-                grayBuf[p+w]+=err*5/16;
-                if(x+1<w)grayBuf[p+w+1]+=err*1/16;
-              }
-            }
-          }
-        }else{
-          for(let i=0,p=0;i<d.length;i+=4,p++){
-            const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
-            indices[p]=nearestGray(lum,palette);
-          }
-        }
-      }else{
-        if(useDither){
-          for(let p=0,i=0;p<pixelCount;p++,i+=4){
-            colorBuf[p*3]=d[i];colorBuf[p*3+1]=d[i+1];colorBuf[p*3+2]=d[i+2];
-          }
-          for(let y=0;y<h;y++){
-            for(let x=0;x<w;x++){
-              const p=y*w+x,q=p*3;
-              const r=Math.max(0,Math.min(255,colorBuf[q]));
-              const g=Math.max(0,Math.min(255,colorBuf[q+1]));
-              const b=Math.max(0,Math.min(255,colorBuf[q+2]));
-              const idx=nearestColor(r,g,b,palette);
-              indices[p]=idx;
-              const c=palette[idx].rgb;
-              const er=r-c[0],eg=g-c[1],eb=b-c[2];
-              if(x+1<w){const n=(p+1)*3;colorBuf[n]+=er*7/16;colorBuf[n+1]+=eg*7/16;colorBuf[n+2]+=eb*7/16;}
-              if(y+1<h){
-                if(x>0){const n=(p+w-1)*3;colorBuf[n]+=er*3/16;colorBuf[n+1]+=eg*3/16;colorBuf[n+2]+=eb*3/16;}
-                {const n=(p+w)*3;colorBuf[n]+=er*5/16;colorBuf[n+1]+=eg*5/16;colorBuf[n+2]+=eb*5/16;}
-                if(x+1<w){const n=(p+w+1)*3;colorBuf[n]+=er*1/16;colorBuf[n+1]+=eg*1/16;colorBuf[n+2]+=eb*1/16;}
-              }
-            }
-          }
-        }else{
-          for(let i=0,p=0;i<d.length;i+=4,p++){
-            indices[p]=nearestColor(d[i],d[i+1],d[i+2],palette);
-          }
-        }
+  }
+
+  if(!Number.isFinite(seconds)||seconds<0){
+
+    throw Error("変換秒数は0以上で入力してください。");
+
+  }
+
+  if(!Number.isFinite(speed)||speed<0){
+
+    throw Error("配置速度は0以上で入力してください。");
+
+  }
+
+  const pixelCount=w*h;
+
+  if(!Number.isSafeInteger(pixelCount)||pixelCount>0xffffffff){
+
+    throw Error("解像度が大きすぎます。");
+
+  }
+
+  if(!Number.isSafeInteger(Math.floor(speed))){
+
+    throw Error("配置速度が大きすぎます。");
+
+  }
+
+  return {
+
+    w,h,fps,seconds,
+
+    budget:Math.floor(speed),
+
+    pixelCount
+
+  };
+
+}
+
+function renderPreview(indices,palette,w,h){
+
+  const img=ctx.createImageData(w,h);
+
+  for(let p=0;p<indices.length;p++){
+
+    const c=palette[indices[p]].rgb;
+
+    const q=p*4;
+
+    img.data[q]=c[0];
+
+    img.data[q+1]=c[1];
+
+    img.data[q+2]=c[2];
+
+    img.data[q+3]=255;
+
+  }
+
+  ctx.putImageData(img,0,0);
+
+}
+
+async function convertFrame(w,h,palette,colorMode,useDither,colorBuf,grayBuf){
+
+  const pixelCount=w*h;
+
+  ctx.clearRect(0,0,w,h);
+
+  const vw=video.videoWidth;
+
+  const vh=video.videoHeight;
+
+  if(!vw||!vh){
+
+    throw Error("動画の解像度を取得できません。");
+
+  }
+
+  const scale=Math.min(w/vw,h/vh);
+
+  const dw=Math.max(1,Math.round(vw*scale));
+
+  const dh=Math.max(1,Math.round(vh*scale));
+
+  const dx=Math.floor((w-dw)/2);
+
+  const dy=Math.floor((h-dh)/2);
+
+  ctx.fillStyle="#000";
+
+  ctx.fillRect(0,0,w,h);
+
+  ctx.drawImage(video,dx,dy,dw,dh);
+
+  const data=ctx.getImageData(0,0,w,h).data;
+
+  const indices=new Uint8Array(pixelCount);
+
+  if(colorMode==="mono"){
+
+    if(useDither){
+
+      for(let p=0,i=0;p<pixelCount;p++,i+=4){
+
+        grayBuf[p]=
+
+          0.299*data[i]+
+
+          0.587*data[i+1]+
+
+          0.114*data[i+2];
+
       }
 
-      frames.push(indices);
-      $('progress').value=f+1;
+      for(let y=0;y<h;y++){
 
-      const yieldStep=pixelCount>50000?1:Math.max(1,Math.floor(fps/2));
-      if(f===0||f%yieldStep===0||f===frameCount-1){
-        const img=ctx.createImageData(w,h);
-        for(let p=0;p<pixelCount;p++){
-          const c=palette[indices[p]].rgb,q=p*4;
-          img.data[q]=c[0];img.data[q+1]=c[1];img.data[q+2]=c[2];img.data[q+3]=255;
+        for(let x=0;x<w;x++){
+
+          const p=y*w+x;
+
+          const oldVal=Math.max(0,Math.min(255,grayBuf[p]));
+
+          const idx=nearestGray(oldVal,palette);
+
+          indices[p]=idx;
+
+          const err=oldVal-palette[idx].lum;
+
+          if(x+1<w)grayBuf[p+1]+=err*7/16;
+
+          if(y+1<h){
+
+            if(x>0)grayBuf[p+w-1]+=err*3/16;
+
+            grayBuf[p+w]+=err*5/16;
+
+            if(x+1<w)grayBuf[p+w+1]+=err*1/16;
+
+          }
+
         }
-        ctx.putImageData(img,0,0);
-        $('status').textContent=`フレーム変換中: ${f+1}/${frameCount} (${w}×${h} / ${colorMode==='mono'?'モノクロ':'カラー'} ${palette.length}種)`;
-        await sleep();
+
       }
+
+    }else{
+
+      for(let i=0,p=0;i<data.length;i+=4,p++){
+
+        const lum=
+
+          0.299*data[i]+
+
+          0.587*data[i+1]+
+
+          0.114*data[i+2];
+
+        indices[p]=nearestGray(lum,palette);
+
+      }
+
     }
 
-    const data=await makeDeltaData(frames,pixelCount);
-    frames.length=0;
+  }else{
 
-    $('status').textContent='World Codeを組み立て中…';await sleep();
-    generated=makePlayerCode(data,w,h,fps,frameCount,palette,budget,px,py,pz,colorMode);
-    output.value=generated;
-    $('copy').disabled=false;$('download').disabled=false;
-    $('status').textContent=`生成完了！
-解像度: ${w}×${h} (${pixelCount.toLocaleString()}ブロック)
-再生: ${fps} FPS / ${frameCount}フレーム (約${duration.toFixed(2)}秒)
-モード: ${colorMode==='mono'?'モノクロ':'カラー'} (${palette.length}ブロック種 / ディザリング${useDither?'ON':'OFF'})
-配置速度: ${budget===0?'上限なし（一括）':budget+'ブロック/tick'}
-コードサイズ: 約${Math.round(generated.length/1024).toLocaleString()} KB`;
-  }catch(e){
-    $('status').textContent='ステータス: '+(e.message||String(e));
-  }finally{
-    convert.disabled=false;
-    cancelBtn.style.display='none';
+    if(useDither){
+
+      for(let p=0,i=0;p<pixelCount;p++,i+=4){
+
+        const q=p*3;
+
+        colorBuf[q]=data[i];
+
+        colorBuf[q+1]=data[i+1];
+
+        colorBuf[q+2]=data[i+2];
+
+      }
+
+      for(let y=0;y<h;y++){
+
+        for(let x=0;x<w;x++){
+
+          const p=y*w+x;
+
+          const q=p*3;
+
+          const r=Math.max(0,Math.min(255,colorBuf[q]));
+
+          const g=Math.max(0,Math.min(255,colorBuf[q+1]));
+
+          const b=Math.max(0,Math.min(255,colorBuf[q+2]));
+
+          const idx=nearestColor(r,g,b,palette);
+
+          indices[p]=idx;
+
+          const c=palette[idx].rgb;
+
+          const er=r-c[0];
+
+          const eg=g-c[1];
+
+          const eb=b-c[2];
+
+          const add=(pos,factor)=>{
+
+            const n=pos*3;
+
+            colorBuf[n]+=er*factor;
+
+            colorBuf[n+1]+=eg*factor;
+
+            colorBuf[n+2]+=eb*factor;
+
+          };
+
+          if(x+1<w)add(p+1,7/16);
+
+          if(y+1<h){
+
+            if(x>0)add(p+w-1,3/16);
+
+            add(p+w,5/16);
+
+            if(x+1<w)add(p+w+1,1/16);
+
+          }
+
+        }
+
+      }
+
+    }else{
+
+      for(let i=0,p=0;i<data.length;i+=4,p++){
+
+        indices[p]=nearestColor(
+
+          data[i],data[i+1],data[i+2],palette
+
+        );
+
+      }
+
+    }
+
   }
+
+  return indices;
+
+}
+
+/* --------------------------------------------------
+
+   メイン変換
+
+-------------------------------------------------- */
+
+cancelBtn.addEventListener("click",()=>{
+
+  if(!converting)return;
+
+  abortFlag=true;
+
+  cancelBtn.disabled=true;
+
+  status("中断処理中…");
+
+  setState("中断処理中");
+
 });
 
-$('copy').addEventListener('click',async()=>{
-  output.focus();output.select();output.setSelectionRange(0,output.value.length);
-  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(output.value);$('status').textContent='World Codeをコピーしました！';return;}}catch(e){}
-  try{if(document.execCommand('copy')){$('status').textContent='World Codeをコピーしました！';return;}}catch(e){}
-  $('status').textContent='自動コピーできません。コード欄を長押ししてコピーしてください。';
+convert.addEventListener("click",async()=>{
+
+  if(converting)return;
+
+  if(!file.files||!file.files[0]){
+
+    status("動画ファイルを選択してください。");
+
+    return;
+
+  }
+
+  if(!ready||video.videoWidth<=0||video.videoHeight<=0){
+
+    status("動画の読み込みが完了していません。");
+
+    return;
+
+  }
+
+  let settings;
+
+  try{
+
+    settings=validateSettings();
+
+  }catch(e){
+
+    status(e.message);
+
+    return;
+
+  }
+
+  const {
+
+    w,h,fps,seconds,budget,pixelCount
+
+  }=settings;
+
+  const rawDuration=video.duration;
+
+  if(!Number.isFinite(rawDuration)||rawDuration<=0){
+
+    status("動画の再生時間を取得できません。");
+
+    return;
+
+  }
+
+  const duration=seconds===0
+
+    ?rawDuration
+
+    :Math.min(rawDuration,seconds);
+
+  const frameCount=Math.max(1,Math.ceil(duration*fps));
+
+  if(!Number.isSafeInteger(frameCount)||frameCount>0xffffffff){
+
+    status("フレーム数が大きすぎます。FPSまたは変換秒数を下げてください。");
+
+    return;
+
+  }
+
+  const totalPixels=frameCount*pixelCount;
+
+  if(!Number.isSafeInteger(totalPixels)){
+
+    status("処理データ量が大きすぎます。");
+
+    return;
+
+  }
+
+  const palette=getActivePalette();
+
+  if(!palette.length){
+
+    status("使用できるブロックがありません。");
+
+    return;
+
+  }
+
+  if(palette.length>256){
+
+    status("パレット数が多すぎます。");
+
+    return;
+
+  }
+
+  const colorMode=$("colorMode").value;
+
+  const useDither=$("dither").checked;
+
+  const px=numberInput("posX",0);
+
+  const py=numberInput("posY",10);
+
+  const pz=numberInput("posZ",0);
+
+  if(![px,py,pz].every(Number.isFinite)||
+
+     ![px,py,pz].every(Number.isSafeInteger)){
+
+    status("座標は安全な整数で入力してください。");
+
+    return;
+
+  }
+
+  if(totalPixels>10000000){
+
+    const proceed=confirm(
+
+      "総処理ピクセル数: "+
+
+      totalPixels.toLocaleString()+
+
+      "\n処理に時間がかかる可能性があります。\n続行しますか？"
+
+    );
+
+    if(!proceed)return;
+
+  }
+
+  if(w>8192||h>8192){
+
+    const proceed=confirm(
+
+      "非常に大きなキャンバスサイズです。\n"+
+
+      "ブラウザによっては処理できない場合があります。\n続行しますか？"
+
+    );
+
+    if(!proceed)return;
+
+  }
+
+  converting=true;
+
+  abortFlag=false;
+
+  convert.disabled=true;
+
+  cancelBtn.classList.remove("hidden");
+
+  cancelBtn.disabled=false;
+
+  $("copy").disabled=true;
+
+  $("download").disabled=true;
+
+  output.value="";
+
+  generated="";
+
+  $("progress").max=frameCount;
+
+  $("progress").value=0;
+
+  $("frameStat").textContent="0 / "+frameCount;
+
+  $("pixelStat").textContent=pixelCount.toLocaleString();
+
+  $("dataStat").textContent="0 KB";
+
+  setState("変換中");
+
+  let writer=null;
+
+  let colorBuf=null;
+
+  let grayBuf=null;
+
+  try{
+
+    canvas.width=w;
+
+    canvas.height=h;
+
+    colorBuf=useDither&&colorMode==="color"
+
+      ?new Float32Array(pixelCount*3)
+
+      :null;
+
+    grayBuf=useDither&&colorMode==="mono"
+
+      ?new Float32Array(pixelCount)
+
+      :null;
+
+    writer=new DeltaWriter();
+
+    for(let f=0;f<frameCount;f++){
+
+      if(abortFlag){
+
+        throw Error("変換が中断されました。");
+
+      }
+
+      await seek(f/fps);
+
+      if(abortFlag){
+
+        throw Error("変換が中断されました。");
+
+      }
+
+      const indices=await convertFrame(
+
+        w,h,palette,colorMode,useDither,colorBuf,grayBuf
+
+      );
+
+      writer.addFrame(indices);
+
+      // プレビュー更新
+
+      const yieldStep=pixelCount>50000?1:Math.max(1,Math.floor(fps/2));
+
+      if(f===0||f%yieldStep===0||f===frameCount-1){
+
+        renderPreview(indices,palette,w,h);
+
+        $("progress").value=f+1;
+
+        $("frameStat").textContent=(f+1)+" / "+frameCount;
+
+        status(
+
+          "フレーム変換中: "+(f+1)+"/"+frameCount+
+
+          "\n解像度: "+w+"×"+h+
+
+          "\nブロック数: "+pixelCount.toLocaleString()+
+
+          "\nモード: "+(colorMode==="mono"?"モノクロ":"カラー")+
+
+          "\nパレット: "+palette.length+"種類"
+
+        );
+
+        await sleep();
+
+      }
+
+      if(abortFlag){
+
+        throw Error("変換が中断されました。");
+
+      }
+
+    }
+
+    // 使用済みメモリを解放
+
+    colorBuf=null;
+
+    grayBuf=null;
+
+    if(abortFlag){
+
+      throw Error("変換が中断されました。");
+
+    }
+
+    status("差分データをBase64変換中…");
+
+    setState("圧縮中");
+
+    await sleep();
+
+    const data=await writer.toBase64();
+
+    if(abortFlag){
+
+      throw Error("変換が中断されました。");
+
+    }
+
+    $("dataStat").textContent=formatBytes(
+
+      Math.floor(data.length*3/4)
+
+    );
+
+    status("World Codeを組み立て中…");
+
+    await sleep();
+
+    generated=makePlayerCode(
+
+      data,w,h,fps,frameCount,palette,budget,px,py,pz,colorMode
+
+    );
+
+    if(abortFlag){
+
+      generated="";
+
+      throw Error("変換が中断されました。");
+
+    }
+
+    output.value=generated;
+
+    $("copy").disabled=false;
+
+    $("download").disabled=false;
+
+    $("progress").value=frameCount;
+
+    status(
+
+      "生成完了！"+
+
+      "\n解像度: "+w+"×"+h+
+
+      " ("+pixelCount.toLocaleString()+"ブロック)"+
+
+      "\n再生: "+fps+" FPS"+
+
+      " / "+frameCount+"フレーム"+
+
+      " (約"+duration.toFixed(2)+"秒)"+
+
+      "\nモード: "+(colorMode==="mono"?"モノクロ":"カラー")+
+
+      " ("+palette.length+"種類)"+
+
+      "\nディザリング: "+(useDither?"ON":"OFF")+
+
+      "\n配置速度: "+(budget===0?"上限なし（一括）":budget+"ブロック/tick")+
+
+      "\n差分データ: "+formatBytes(data.length*3/4)+
+
+      "\nコードサイズ: "+formatBytes(
+
+        new Blob([generated]).size
+
+      )
+
+    );
+
+    setState("生成完了");
+
+  }catch(e){
+
+    generated="";
+
+    output.value="";
+
+    $("copy").disabled=true;
+
+    $("download").disabled=true;
+
+    status("エラー: "+(e.message||String(e)));
+
+    setState(abortFlag?"中断":"エラー");
+
+  }finally{
+
+    colorBuf=null;
+
+    grayBuf=null;
+
+    writer=null;
+
+    converting=false;
+
+    abortFlag=false;
+
+    convert.disabled=!ready;
+
+    cancelBtn.classList.add("hidden");
+
+    cancelBtn.disabled=false;
+
+  }
+
 });
 
-$('download').addEventListener('click',()=>{
-  const blob=new Blob([generated],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=u;a.download='bloxd_video_world_code.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);
+/* --------------------------------------------------
+
+   コピー
+
+-------------------------------------------------- */
+
+$("copy").addEventListener("click",async()=>{
+
+  if(!generated)return;
+
+  try{
+
+    if(navigator.clipboard&&window.isSecureContext){
+
+      await navigator.clipboard.writeText(generated);
+
+      status("World Codeをコピーしました！");
+
+      return;
+
+    }
+
+  }catch(e){}
+
+  try{
+
+    output.focus();
+
+    output.select();
+
+    output.setSelectionRange(0,output.value.length);
+
+    if(document.execCommand("copy")){
+
+      status("World Codeをコピーしました！");
+
+      return;
+
+    }
+
+  }catch(e){}
+
+  status("自動コピーできません。コード欄を長押ししてコピーしてください。");
+
 });
+
+/* --------------------------------------------------
+
+   TXT保存
+
+-------------------------------------------------- */
+
+$("download").addEventListener("click",()=>{
+
+  if(!generated)return;
+
+  const blob=new Blob(
+
+    [generated],
+
+    {type:"text/plain;charset=utf-8"}
+
+  );
+
+  const downloadUrl=URL.createObjectURL(blob);
+
+  const a=document.createElement("a");
+
+  a.href=downloadUrl;
+
+  a.download="bloxd_video_world_code.txt";
+
+  document.body.appendChild(a);
+
+  a.click();
+
+  a.remove();
+
+  setTimeout(()=>{
+
+    URL.revokeObjectURL(downloadUrl);
+
+  },3000);
+
+});
+
+/* --------------------------------------------------
+
+   ページ終了時の後処理
+
+-------------------------------------------------- */
+
+window.addEventListener("pagehide",()=>{
+
+  clearTimeout(loadTimer);
+
+  if(url){
+
+    URL.revokeObjectURL(url);
+
+    url=null;
+
+  }
+
+});
+
 })();
+
 </script>
+
 </body>
+
 </html>
