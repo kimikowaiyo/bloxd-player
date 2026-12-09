@@ -1,416 +1,333 @@
 <!doctype html>
+
 <html lang="ja">
+
 <head>
+
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
 <meta name="theme-color" content="#10141c">
-<title>Bloxd Video World Code Generator</title>
+
+<title>Bloxd Video / Image World Code Generator</title>
+
 <style>
+
 :root{color-scheme:dark;--bg:#10141c;--panel:#1b2330;--line:#344154;--text:#f2f5fa;--muted:#aab6c6;--accent:#72b7ff;--warn:#ffd38a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:900px;margin:auto;padding:20px 14px 48px}
-h1{font-size:1.4rem;margin:0 0 6px}.sub,.note{color:var(--muted)}.note{font-size:.86rem}
+
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+
+main{max-width:900px;margin:auto;padding:20px 14px 48px}h1{font-size:1.4rem;margin:0 0 6px}.sub,.note{color:var(--muted)}.note{font-size:.86rem}
+
 .warning{color:var(--warn)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
-label{display:block;font-weight:700;margin:0 0 6px}
-input[type=file],input[type=number],select{width:100%;padding:11px 12px;background:#111925;border:1px solid #536176;border-radius:10px;color:var(--text);font:inherit;min-height:44px}
-.check-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.93rem;cursor:pointer;min-height:36px}
-.check-row input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
+
+label{display:block;font-weight:700;margin:0 0 6px}input[type=file],input[type=number],select{width:100%;padding:11px 12px;background:#111925;border:1px solid #536176;border-radius:10px;color:var(--text);font:inherit;min-height:44px}
+
+.check-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.93rem;cursor:pointer;min-height:36px}.check-row input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
+
 button{width:100%;border:0;border-radius:10px;background:var(--accent);color:#07111e;font-weight:750;padding:14px 16px;font-size:1rem;cursor:pointer;margin-top:10px;min-height:48px}
-button.secondary{background:#2a374b;color:var(--text);border:1px solid #4c5e7a}
-button:disabled{opacity:.45;cursor:not-allowed}
+
+button.secondary{background:#2a374b;color:var(--text);border:1px solid #4c5e7a}button:disabled{opacity:.45;cursor:not-allowed}
+
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
 canvas{width:100%;max-width:640px;image-rendering:pixelated;background:#000;border:1px solid #596579;border-radius:6px;display:block;margin:10px auto}
-progress{width:100%;height:14px;margin:10px 0}
-textarea{width:100%;height:260px;background:#080d14;color:#e7f1ff;border:1px solid #536176;border-radius:10px;padding:12px;font:12px/1.4 ui-monospace,monospace;white-space:pre;display:block;resize:vertical}
-#status{white-space:pre-wrap;color:var(--muted);font-size:.92rem;margin-top:8px}
-.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.stat div{background:#111925;border:1px solid var(--line);border-radius:8px;padding:9px;font-size:.86rem}
-.stat strong{display:block;color:var(--text);font-size:1rem}.hidden{display:none!important}
+
+progress{width:100%;height:14px;margin:10px 0}textarea{width:100%;height:260px;background:#080d14;color:#e7f1ff;border:1px solid #536176;border-radius:10px;padding:12px;font:12px/1.4 ui-monospace,monospace;white-space:pre;display:block;resize:vertical}
+
+#status{white-space:pre-wrap;color:var(--muted);font-size:.92rem;margin-top:8px}.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.stat div{background:#111925;border:1px solid var(--line);border-radius:8px;padding:9px;font-size:.86rem}.stat strong{display:block;color:var(--text);font-size:1rem}
+
 @media(max-width:600px){main{padding:16px 12px 36px}.grid{grid-template-columns:1fr}.grid3{grid-template-columns:repeat(3,1fr)}h1{font-size:1.22rem}.panel{padding:13px}}
+
 </style>
+
 </head>
+
 <body><main>
-<h1>Bloxd Video World Code Generator</h1>
-<p class="sub">動画をBloxd.ioのWorld Codeに変換｜カラー・モノクロ・ディザリング・32bit差分圧縮</p>
+
+<h1>Bloxd Video / Image World Code Generator</h1>
+
+<p class="sub">動画・画像をBloxd.ioのWorld Codeに変換｜カラー・モノクロ・ディザリング・差分圧縮</p>
 
 <section class="panel">
-<label for="file">① 元動画</label>
-<input id="file" type="file" accept="video/*,.mp4,.mov,.webm,.m4v">
-<p class="note">動画は端末内で処理します。フルHD / 4K動画も、指定したブロック解像度に縮小して変換します。</p>
-<div id="videoInfo" class="note">動画を選択してください。</div>
+
+<label for="videoFile">① 動画ファイル（MP4 / MOV / WEBMなど）</label>
+
+<input id="videoFile" type="file" accept="video/*,.mp4,.mov,.webm,.m4v">
+
+<label for="imageFile" style="margin-top:14px">または、画像ファイル（PNG / JPG / WEBP / GIF）</label>
+
+<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+
+<p class="note">動画または画像のどちらか一方を選択してください。画像は静止画1フレームとして変換します。処理は端末内で行います。</p>
+
+<div id="sourceInfo" class="note">ファイルを選択してください。</div>
+
 </section>
 
 <section class="panel">
+
 <div class="grid">
+
 <div>
+
 <label>② ブロック解像度</label>
+
 <div class="grid">
+
 <div><label for="width" class="note">横幅</label><input id="width" type="number" min="1" step="1" value="96" inputmode="numeric"></div>
+
 <div><label for="height" class="note">高さ</label><input id="height" type="number" min="1" step="1" value="54" inputmode="numeric"></div>
+
 </div>
-<label class="check-row"><input id="lockRatio" type="checkbox" checked>元動画の縦横比を維持</label>
+
+<label class="check-row"><input id="lockRatio" type="checkbox" checked>元ファイルの縦横比を維持</label>
+
 </div>
+
 <div>
-<label>③ FPS・変換時間</label>
+
+<label>③ FPS・変換時間（動画のみ）</label>
+
 <div class="grid">
-<div><label for="fps" class="note">再生FPS</label><input id="fps" type="number" min="0.1" step="any" value="15"></div>
+
+<div><label for="fps" class="note">再生FPS</label><input id="fps" type="number" min="0.1" max="60" step="any" value="15"></div>
+
 <div><label for="seconds" class="note">変換秒数（0で全編）</label><input id="seconds" type="number" min="0" step="any" value="5"></div>
+
 </div>
-<p class="note">0秒を指定すると動画の最後まで変換します。</p>
+
+<p class="note">画像の場合は自動的に1フレームになります。</p>
+
 </div>
+
 <div>
+
 <label for="colorMode">④ 色・パレット</label>
+
 <select id="colorMode"><option value="color">カラー</option><option value="mono">モノクロ</option></select>
+
 <select id="paletteMode" style="margin-top:8px">
-<option value="all">公式確認済みカラー全種</option>
+
+<option value="all">Wool / Baked Clay / Concrete</option>
+
 <option value="solid">Wool / Baked Clay</option>
-<option value="concrete">Concreteのみ（公式一覧）</option>
+
+<option value="concrete">Concreteのみ</option>
+
 </select>
+
 <label class="check-row"><input id="dither" type="checkbox" checked>Floyd–Steinbergディザリング</label>
+
 </div>
+
 <div>
+
 <label for="speed">⑤ 配置速度（ブロック / tick）</label>
+
 <input id="speed" type="number" min="0" step="1" value="500">
-<p class="note">0は1tickあたりの上限なし。大きすぎる値はBloxd側の負荷に注意してください。</p>
+
+<p class="note">0は1tickあたりの上限なし。</p>
+
 </div>
+
 </div>
+
 <div style="margin-top:12px">
+
 <label>⑥ スクリーン左下の基準座標（X / Y / Z）</label>
+
 <div class="grid3">
+
 <input id="posX" type="number" step="1" value="0" aria-label="X座標">
+
 <input id="posY" type="number" step="1" value="10" aria-label="Y座標">
+
 <input id="posZ" type="number" step="1" value="0" aria-label="Z座標">
+
 </div>
+
 </div>
-<p class="note warning">高解像度・長時間の動画は、ブラウザのメモリとBloxd側のWorld Code / tick処理負荷が増えます。最初は96×54程度・短時間で動作確認してください。</p>
+
+<label class="check-row"><input id="reverseX" type="checkbox" checked>左右反転を補正する（通常はON）</label>
+
+<p class="note warning">最初は96×54・短時間でテストしてください。ブロック名は元コードに記載された候補を引き継いでいます。実際のBloxd環境で使用可能かはゲーム内で確認してください。</p>
+
 <button id="convert" disabled>World Codeを生成する</button>
-<button id="cancel" class="secondary hidden">変換を中断</button>
+
+<button id="cancel" class="secondary" hidden>変換を中断</button>
+
 <progress id="progress" max="1" value="0"></progress>
-<div id="status" role="status" aria-live="polite">動画を選択してください。</div>
+
+<div id="status" role="status" aria-live="polite">ファイルを選択してください。</div>
+
 <div class="stat">
-<div>処理フレーム<strong id="frameStat">0 / 0</strong></div>
-<div>ブロック数<strong id="pixelStat">0</strong></div>
-<div>差分データ量<strong id="dataStat">0 KB</strong></div>
-<div>状態<strong id="stateStat">待機中</strong></div>
+
+<div>処理フレーム<strong id="frameStat">0 / 0</strong></div><div>ブロック数<strong id="pixelStat">0</strong></div>
+
+<div>差分データ量<strong id="dataStat">0 KB</strong></div><div>状態<strong id="stateStat">待機中</strong></div>
+
 </div>
+
 </section>
 
 <section class="panel"><label>⑦ 変換プレビュー</label><canvas id="preview" width="96" height="54"></canvas></section>
+
 <section class="panel">
+
 <label>⑧ 生成されたWorld Code</label>
+
 <textarea id="output" readonly placeholder="生成が完了するとコードが表示されます。"></textarea>
-<button id="copy" disabled>コードをコピー</button>
-<button id="download" disabled>コードをTXT保存</button>
-<p class="note">Bloxd.ioのWorld Code（api.setBlock / tick(ms)）用です。ブロック名はBloxd公式Block Names一覧で確認できたWool / Baked Clay / Concreteの名前だけを出力します。</p>
+
+<button id="copy" disabled>コードをコピー</button><button id="download" disabled>コードをTXT保存</button>
+
+<p class="note">生成コードはBloxd.ioのWorld Code（api.setBlock / tick(ms)）形式です。実際のAPI仕様やブロック名は使用中のBloxd環境で確認してください。</p>
+
 </section>
-<video id="video" muted playsinline webkit-playsinline preload="metadata" style="position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:.01;pointer-events:none"></video>
+
+<video id="video" muted playsinline webkit-playsinline preload="metadata" style="position:fixed;left:-9999px;top:-9999px;width:16px;height:16px;opacity:.01;pointer-events:none"></video>
+
 </main>
 
 <script>
+
 (()=>{
+
 "use strict";
-const $=id=>document.getElementById(id);
-const file=$("file"),video=$("video"),convert=$("convert"),cancelBtn=$("cancel"),output=$("output");
-const canvas=$("preview"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+
+const $=id=>document.getElementById(id),video=$("video"),canvas=$("preview"),ctx=canvas.getContext("2d",{willReadFrequently:true}),output=$("output");
+
 let objectUrl=null,ready=false,generated="",abortFlag=false,converting=false,loadTimer=0;
-const sleep=()=>new Promise(resolve=>setTimeout(resolve,0));
-const status=s=>$("status").textContent=s;
-const state=s=>$("stateStat").textContent=s;
-const num=(id,fallback)=>{const n=Number($(id).value);return Number.isFinite(n)?n:fallback};
-const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
+let source=video,sourceWidth=0,sourceHeight=0,sourceType="video",activeImage=null;
+
+const sleep=()=>new Promise(r=>setTimeout(r,0)),status=s=>$("status").textContent=s,state=s=>$("stateStat").textContent=s;
+
+const num=(id,f)=>{const n=Number($(id).value);return Number.isFinite(n)?n:f},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
 const formatBytes=n=>n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
 
-/*
- * Verified palette names copied from Bloxd.io's official Block Names documentation.
- * https://bloxd.io/docs/block-names
- * Only these documented color blocks are allowed into generated setBlock calls.
- * RGB values are approximate display samples for image matching; block names are exact.
- */
-const VERIFIED_BLOCKS = [
- // Wool
- ["White Wool",[235,235,235],"wool"], ["Orange Wool",[220,128,48],"wool"],
- ["Magenta Wool",[176,72,164],"wool"], ["Light Blue Wool",[106,164,204],"wool"],
- ["Yellow Wool",[224,194,54],"wool"], ["Lime Wool",[142,190,54],"wool"],
- ["Pink Wool",[222,148,166],"wool"], ["Gray Wool",[72,76,82],"wool"],
- ["Light Gray Wool",[156,158,160],"wool"], ["Cyan Wool",[54,146,150],"wool"],
- ["Purple Wool",[112,62,152],"wool"], ["Blue Wool",[54,72,154],"wool"],
- ["Brown Wool",[112,76,52],"wool"], ["Green Wool",[66,112,48],"wool"],
- ["Red Wool",[164,48,48],"wool"], ["Black Wool",[28,30,34],"wool"],
- // Baked Clay
- ["Baked Clay",[166,112,82],"clay"], ["White Baked Clay",[210,190,168],"clay"],
- ["Orange Baked Clay",[178,94,48],"clay"], ["Magenta Baked Clay",[142,64,116],"clay"],
- ["Light Blue Baked Clay",[104,126,148],"clay"], ["Yellow Baked Clay",[190,158,58],"clay"],
- ["Lime Baked Clay",[126,148,54],"clay"], ["Pink Baked Clay",[184,112,116],"clay"],
- ["Gray Baked Clay",[82,78,76],"clay"], ["Light Gray Baked Clay",[148,136,126],"clay"],
- ["Cyan Baked Clay",[76,126,126],"clay"], ["Purple Baked Clay",[104,70,128],"clay"],
- ["Blue Baked Clay",[64,78,126],"clay"], ["Brown Baked Clay",[104,70,48],"clay"],
- ["Green Baked Clay",[82,106,54],"clay"], ["Red Baked Clay",[142,58,48],"clay"],
- ["Black Baked Clay",[42,38,36],"clay"],
- // Concrete
- ["Gray Concrete",[92,96,100],"concrete"], ["Light Gray Concrete",[166,168,170],"concrete"],
- ["Black Concrete",[24,26,30],"concrete"], ["Blue Concrete",[48,64,148],"concrete"],
- ["Brown Concrete",[104,70,48],"concrete"], ["Cyan Concrete",[48,140,144],"concrete"],
- ["Light Blue Concrete",[82,164,204],"concrete"], ["Lime Concrete",[126,188,48],"concrete"],
- ["Magenta Concrete",[184,66,164],"concrete"], ["Orange Concrete",[222,116,36],"concrete"],
- ["Pink Concrete",[226,142,166],"concrete"], ["Purple Concrete",[112,54,164],"concrete"],
- ["Red Concrete",[178,42,42],"concrete"], ["White Concrete",[232,232,230],"concrete"],
- ["Green Concrete",[58,116,48],"concrete"], ["Yellow Concrete",[238,204,44],"concrete"]
-];
-const OFFICIAL_BLOCK_NAMES = new Set(VERIFIED_BLOCKS.map(b=>b[0]));
-const BLOCKS = VERIFIED_BLOCKS.map(([name,rgb,group])=>({
- name, rgb, group, mono:(.299*rgb[0]+.587*rgb[1]+.114*rgb[2])<90 || (.299*rgb[0]+.587*rgb[1]+.114*rgb[2])>205
-}));
-const paletteForSettings=()=>{
- let list=BLOCKS;
- const mode=$("paletteMode").value;
- if(mode==="concrete")list=BLOCKS.filter(b=>b.group==="concrete");
- else if(mode==="solid")list=BLOCKS.filter(b=>b.group==="wool"||b.group==="clay");
- if($("colorMode").value==="mono")list=list.filter(b=>b.mono);
- // Fail closed: never generate a block name outside the verified official allowlist.
- if(list.some(b=>!OFFICIAL_BLOCK_NAMES.has(b.name)))throw Error("未確認のブロック名がパレットに含まれています。生成を停止しました。");
- return list.map(b=>({name:b.name,rgb:b.rgb,lum:.299*b.rgb[0]+.587*b.rgb[1]+.114*b.rgb[2]}));
-};
-function nearestColor(r,g,b,palette){
- let best=0,bestD=Infinity;
- for(let i=0;i<palette.length;i++){
-  const c=palette[i].rgb,rm=(r+c[0])*.5,dr=r-c[0],dg=g-c[1],db=b-c[2];
-  const d=(((512+rm)*dr*dr)>>8)+4*dg*dg+(((767-rm)*db*db)>>8);
-  if(d<bestD){bestD=d;best=i;}
- }
- return best;
-}
-function nearestGray(lum,palette){
- let best=0,bestD=Infinity;
- for(let i=0;i<palette.length;i++){const d=Math.abs(lum-palette[i].lum);if(d<bestD){bestD=d;best=i;}}
- return best;
-}
-$("width").addEventListener("input",()=>{
- if(!$("lockRatio").checked||!ready||!video.videoWidth)return;
- const w=Math.max(1,Math.floor(num("width",96)));
- $("height").value=Math.max(1,Math.round(w*video.videoHeight/video.videoWidth));
+const VERIFIED_BLOCKS=[
+
+["White Wool",[235,235,235],"wool"],["Orange Wool",[220,128,48],"wool"],["Magenta Wool",[176,72,164],"wool"],["Light Blue Wool",[106,164,204],"wool"],["Yellow Wool",[224,194,54],"wool"],["Lime Wool",[142,190,54],"wool"],["Pink Wool",[222,148,166],"wool"],["Gray Wool",[72,76,82],"wool"],["Light Gray Wool",[156,158,160],"wool"],["Cyan Wool",[54,146,150],"wool"],["Purple Wool",[112,62,152],"wool"],["Blue Wool",[54,72,154],"wool"],["Brown Wool",[112,76,52],"wool"],["Green Wool",[66,112,48],"wool"],["Red Wool",[164,48,48],"wool"],["Black Wool",[28,30,34],"wool"],
+
+["Baked Clay",[166,112,82],"clay"],["White Baked Clay",[210,190,168],"clay"],["Orange Baked Clay",[178,94,48],"clay"],["Magenta Baked Clay",[142,64,116],"clay"],["Light Blue Baked Clay",[104,126,148],"clay"],["Yellow Baked Clay",[190,158,58],"clay"],["Lime Baked Clay",[126,148,54],"clay"],["Pink Baked Clay",[184,112,116],"clay"],["Gray Baked Clay",[82,78,76],"clay"],["Light Gray Baked Clay",[148,136,126],"clay"],["Cyan Baked Clay",[76,126,126],"clay"],["Purple Baked Clay",[104,70,128],"clay"],["Blue Baked Clay",[64,78,126],"clay"],["Brown Baked Clay",[104,70,48],"clay"],["Green Baked Clay",[82,106,54],"clay"],["Red Baked Clay",[142,58,48],"clay"],["Black Baked Clay",[42,38,36],"clay"],
+
+["Gray Concrete",[92,96,100],"concrete"],["Light Gray Concrete",[166,168,170],"concrete"],["Black Concrete",[24,26,30],"concrete"],["Blue Concrete",[48,64,148],"concrete"],["Brown Concrete",[104,70,48],"concrete"],["Cyan Concrete",[48,140,144],"concrete"],["Light Blue Concrete",[82,164,204],"concrete"],["Lime Concrete",[126,188,48],"concrete"],["Magenta Concrete",[184,66,164],"concrete"],["Orange Concrete",[222,116,36],"concrete"],["Pink Concrete",[226,142,166],"concrete"],["Purple Concrete",[112,54,164],"concrete"],["Red Concrete",[178,42,42],"concrete"],["White Concrete",[232,232,230],"concrete"],["Green Concrete",[58,116,48],"concrete"],["Yellow Concrete",[238,204,44],"concrete"]];
+
+const BLOCKS=VERIFIED_BLOCKS.map(([name,rgb,group])=>({name,rgb,group,lum:.299*rgb[0]+.587*rgb[1]+.114*rgb[2]}));
+
+function paletteForSettings(){let a=BLOCKS,m=$("paletteMode").value;if(m==="concrete")a=a.filter(b=>b.group==="concrete");else if(m==="solid")a=a.filter(b=>b.group!=="concrete");if($("colorMode").value==="mono")a=a.filter(b=>b.lum<90||b.lum>205);return a.map(b=>({...b}));}
+
+function updateRatio(changed){if(!$("lockRatio").checked||!ready)return;if(changed==="width")$("height").value=Math.max(1,Math.round(Math.max(1,num("width",96))*sourceHeight/sourceWidth));else $("width").value=Math.max(1,Math.round(Math.max(1,num("height",54))*sourceWidth/sourceHeight));}
+
+$("width").addEventListener("input",()=>updateRatio("width"));$("height").addEventListener("input",()=>updateRatio("height"));
+
+function resetSource(){ready=false;$("convert").disabled=true;generated="";output.value="";$("copy").disabled=$("download").disabled=true;if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}activeImage=null;}
+
+function setReady(src,w,h,type,name){source=src;sourceWidth=w;sourceHeight=h;sourceType=type;ready=true;$("convert").disabled=false;updateRatio("width");$("sourceInfo").textContent=name+" | "+w+"×"+h+(type==="image"?" | 静止画像":" | "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+"秒":"動画"));status("読み込み完了。変換できます。");state("準備完了");}
+
+$("videoFile").addEventListener("change",()=>{
+
+ if(converting)return;const f=$("videoFile").files?.[0];if(!f)return;
+
+ $("imageFile").value="";resetSource();status("動画を読み込み中…");objectUrl=URL.createObjectURL(f);
+
+ video.onloadedmetadata=()=>{if(video.videoWidth&&video.videoHeight)setReady(video,video.videoWidth,video.videoHeight,"video",f.name);};
+
+ video.onerror=()=>{status("動画を読み込めません。MP4（H.264）などをお試しください。");state("読み込みエラー");};
+
+ video.src=objectUrl;video.load();clearTimeout(loadTimer);let tries=0;
+
+ const poll=()=>{if(ready)return;if(video.readyState>=1&&video.videoWidth)setReady(video,video.videoWidth,video.videoHeight,"video",f.name);else if(++tries<60)loadTimer=setTimeout(poll,250);else{status("動画の読み込みがタイムアウトしました。");state("読み込みエラー");}};loadTimer=setTimeout(poll,250);
+
 });
-$("height").addEventListener("input",()=>{
- if(!$("lockRatio").checked||!ready||!video.videoHeight)return;
- const h=Math.max(1,Math.floor(num("height",54)));
- $("width").value=Math.max(1,Math.round(h*video.videoWidth/video.videoHeight));
+
+$("imageFile").addEventListener("change",()=>{
+
+ if(converting)return;const f=$("imageFile").files?.[0];if(!f)return;
+
+ $("videoFile").value="";resetSource();status("画像を読み込み中…");objectUrl=URL.createObjectURL(f);const img=new Image();
+
+ img.onload=()=>{activeImage=img;setReady(img,img.naturalWidth,img.naturalHeight,"image",f.name);};
+
+ img.onerror=()=>{status("画像を読み込めませんでした。");state("読み込みエラー");};img.src=objectUrl;
+
 });
-function onVideoReady(name){
- if(ready||!video.videoWidth||!video.videoHeight)return;
- clearTimeout(loadTimer);ready=true;convert.disabled=false;
- if($("lockRatio").checked){
-  const w=Math.max(1,Math.floor(num("width",96)));
-  $("height").value=Math.max(1,Math.round(w*video.videoHeight/video.videoWidth));
- }
- $("videoInfo").textContent=name+" | "+video.videoWidth+"×"+video.videoHeight+" | "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+"秒":"長さ不明");
- status("準備完了。「World Codeを生成する」を押してください。");state("準備完了");
-}
-file.addEventListener("change",()=>{
- if(converting)return;
- ready=false;convert.disabled=true;output.value="";generated="";
- $("copy").disabled=true;$("download").disabled=true;
- const f=file.files&&file.files[0];
- if(!f){$("videoInfo").textContent="動画を選択してください。";return;}
- if(objectUrl)URL.revokeObjectURL(objectUrl);
- objectUrl=URL.createObjectURL(f);$("videoInfo").textContent="選択: "+f.name;
- status("動画情報を読み込み中…");
- video.onloadedmetadata=()=>onVideoReady(f.name);
- video.onloadeddata=()=>onVideoReady(f.name);
- video.onerror=()=>{ready=false;convert.disabled=true;status("動画を読み込めません。MP4（H.264）など別形式をお試しください。");state("読み込みエラー");};
- video.src=objectUrl;video.load();
- let attempts=0;
- const poll=()=>{if(ready)return;if(video.readyState>=2&&video.videoWidth){onVideoReady(f.name);return;}
-  if(++attempts<60)loadTimer=setTimeout(poll,250);
-  else{status("動画の読み込みがタイムアウトしました。別の形式をお試しください。");state("読み込みエラー");}};
- loadTimer=setTimeout(poll,250);
-});
-function seek(time){
- return new Promise((resolve,reject)=>{
-  if(abortFlag)return reject(Error("変換が中断されました。"));
-  const target=Math.min(time,Math.max(0,video.duration-.01));
-  if(video.readyState>=2&&Math.abs(video.currentTime-target)<.001)return resolve();
-  let settled=false,timer=0;
-  const clean=()=>{clearTimeout(timer);video.removeEventListener("seeked",done);video.removeEventListener("error",bad);};
-  const done=()=>{if(settled)return;settled=true;clean();resolve();};
-  const bad=()=>{if(settled)return;settled=true;clean();reject(Error("動画フレームの読み込みに失敗しました。"));};
-  video.addEventListener("seeked",done);video.addEventListener("error",bad);
-  timer=setTimeout(()=>{if(settled)return;settled=true;clean();reject(Error("フレーム取得がタイムアウトしました。"));},12000);
-  try{video.currentTime=target;}catch(e){settled=true;clean();reject(e);}
- });
-}
-class DeltaWriter{
- constructor(){this.parts=[];this.buf=new Uint8Array(65536);this.ptr=0;this.previous=null;}
- byte(v){this.buf[this.ptr++]=v&255;if(this.ptr===this.buf.length){this.parts.push(this.buf);this.buf=new Uint8Array(65536);this.ptr=0;}}
- u32(v){this.byte(v);this.byte(v>>>8);this.byte(v>>>16);this.byte(v>>>24);}
- add(frame){
-  let count=0;const prev=this.previous;
-  for(let i=0;i<frame.length;i++)if(!prev||frame[i]!==prev[i])count++;
-  this.u32(count);
-  for(let i=0;i<frame.length;i++)if(!prev||frame[i]!==prev[i]){this.u32(i);this.byte(frame[i]);}
-  this.previous=frame;
- }
- async base64(){
-  if(this.ptr)this.parts.push(this.buf.subarray(0,this.ptr));
-  const blob=new Blob(this.parts,{type:"application/octet-stream"});this.parts.length=0;
-  return new Promise((resolve,reject)=>{
-   const reader=new FileReader();
-   reader.onload=()=>{const s=String(reader.result||""),p=s.indexOf(",");p<0?reject(Error("Base64変換に失敗しました。")):resolve(s.slice(p+1));};
-   reader.onerror=()=>reject(Error("Base64変換に失敗しました。"));
-   reader.readAsDataURL(blob);
-  });
- }
-}
-function convertFrame(w,h,palette,mode,dither,colorBuf,grayBuf){
- const count=w*h,vw=video.videoWidth,vh=video.videoHeight;
- const scale=Math.min(w/vw,h/vh),dw=Math.max(1,Math.round(vw*scale)),dh=Math.max(1,Math.round(vh*scale));
- const dx=Math.floor((w-dw)/2),dy=Math.floor((h-dh)/2);
- ctx.fillStyle="#000";ctx.fillRect(0,0,w,h);ctx.drawImage(video,dx,dy,dw,dh);
- const data=ctx.getImageData(0,0,w,h).data,indices=new Uint8Array(count);
- if(mode==="mono"){
-  if(dither){
-   for(let p=0,i=0;p<count;p++,i+=4)grayBuf[p]=.299*data[i]+.587*data[i+1]+.114*data[i+2];
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const p=y*w+x,old=clamp(grayBuf[p],0,255),idx=nearestGray(old,palette);
-    indices[p]=idx;const err=old-palette[idx].lum;
-    if(x+1<w)grayBuf[p+1]+=err*7/16;
-    if(y+1<h){if(x>0)grayBuf[p+w-1]+=err*3/16;grayBuf[p+w]+=err*5/16;if(x+1<w)grayBuf[p+w+1]+=err/16;}
-   }
-  }else for(let i=0,p=0;i<data.length;i+=4,p++)indices[p]=nearestGray(.299*data[i]+.587*data[i+1]+.114*data[i+2],palette);
- }else{
-  if(dither){
-   for(let p=0,i=0;p<count;p++,i+=4){const q=p*3;colorBuf[q]=data[i];colorBuf[q+1]=data[i+1];colorBuf[q+2]=data[i+2];}
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const p=y*w+x,q=p*3,r=clamp(colorBuf[q],0,255),g=clamp(colorBuf[q+1],0,255),b=clamp(colorBuf[q+2],0,255);
-    const idx=nearestColor(r,g,b,palette);indices[p]=idx;const c=palette[idx].rgb,er=r-c[0],eg=g-c[1],eb=b-c[2];
-    if(x+1<w){const n=q+3;colorBuf[n]+=er*7/16;colorBuf[n+1]+=eg*7/16;colorBuf[n+2]+=eb*7/16;}
-    if(y+1<h){
-     if(x>0){const n=q+(w-1)*3;colorBuf[n]+=er*3/16;colorBuf[n+1]+=eg*3/16;colorBuf[n+2]+=eb*3/16;}
-     {const n=q+w*3;colorBuf[n]+=er*5/16;colorBuf[n+1]+=eg*5/16;colorBuf[n+2]+=eb*5/16;}
-     if(x+1<w){const n=q+(w+1)*3;colorBuf[n]+=er/16;colorBuf[n+1]+=eg/16;colorBuf[n+2]+=eb/16;}
-    }
-   }
-  }else for(let i=0,p=0;i<data.length;i+=4,p++)indices[p]=nearestColor(data[i],data[i+1],data[i+2],palette);
- }
- return indices;
-}
-function renderPreview(indices,palette,w,h){
- const img=ctx.createImageData(w,h);
- for(let p=0;p<indices.length;p++){const c=palette[indices[p]].rgb,q=p*4;img.data[q]=c[0];img.data[q+1]=c[1];img.data[q+2]=c[2];img.data[q+3]=255;}
- ctx.putImageData(img,0,0);
-}
-function makePlayerCode(data,w,h,fps,frames,palette,budget,x,y,z,mode){
- const names=palette.map(p=>p.name);
- const chunks=[];for(let i=0;i<data.length;i+=16000)chunks.push(JSON.stringify(data.slice(i,i+16000)));
- const literal=chunks.join("+\n")||'""';
- return `// Bloxd Video Player | ${mode} | ${w}x${h} | ${fps} FPS | ${frames} frames
+
+function seek(t){return new Promise((resolve,reject)=>{if(abortFlag)return reject(Error("中断されました。"));const target=Math.min(t,Math.max(0,video.duration-.01));if(video.readyState>=2&&Math.abs(video.currentTime-target)<.001)return resolve();let done=false;const clean=()=>{clearTimeout(timer);video.removeEventListener("seeked",ok);video.removeEventListener("error",bad);};const ok=()=>{if(done)return;done=true;clean();resolve();},bad=()=>{if(done)return;done=true;clean();reject(Error("動画フレームの取得に失敗しました。"));};video.addEventListener("seeked",ok);video.addEventListener("error",bad);const timer=setTimeout(()=>{if(!done){done=true;clean();reject(Error("フレーム取得がタイムアウトしました。"));}},12000);try{video.currentTime=target;}catch(e){done=true;clean();reject(e);}});}
+
+class DeltaWriter{constructor(){this.parts=[];this.buf=new Uint8Array(65536);this.ptr=0;this.prev=null;}byte(v){this.buf[this.ptr++]=v&255;if(this.ptr===this.buf.length){this.parts.push(this.buf);this.buf=new Uint8Array(65536);this.ptr=0;}}u32(v){this.byte(v);this.byte(v>>>8);this.byte(v>>>16);this.byte(v>>>24);}add(frame){let n=0;for(let i=0;i<frame.length;i++)if(!this.prev||frame[i]!==this.prev[i])n++;this.u32(n);for(let i=0;i<frame.length;i++)if(!this.prev||frame[i]!==this.prev[i]){this.u32(i);this.byte(frame[i]);}this.prev=frame;}async base64(){if(this.ptr)this.parts.push(this.buf.subarray(0,this.ptr));const blob=new Blob(this.parts);this.parts=[];return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result||""),i=s.indexOf(",");i<0?rej(Error("Base64変換失敗")):res(s.slice(i+1));};r.onerror=()=>rej(Error("Base64変換失敗"));r.readAsDataURL(blob);});}}
+
+function nearest(r,g,b,p){let best=0,bd=Infinity;for(let i=0;i<p.length;i++){const c=p[i].rgb,rm=(r+c[0])*.5,dr=r-c[0],dg=g-c[1],db=b-c[2],d=(((512+rm)*dr*dr)>>8)+4*dg*dg+(((767-rm)*db*db)>>8);if(d<bd){bd=d;best=i;}}return best;}
+
+function nearestGray(l,p){let best=0,bd=Infinity;for(let i=0;i<p.length;i++){const d=Math.abs(l-p[i].lum);if(d<bd){bd=d;best=i;}}return best;}
+
+function convertFrame(w,h,palette,mode,dither,cb,gb){const count=w*h,scale=Math.min(w/sourceWidth,h/sourceHeight),dw=Math.max(1,Math.round(sourceWidth*scale)),dh=Math.max(1,Math.round(sourceHeight*scale)),dx=Math.floor((w-dw)/2),dy=Math.floor((h-dh)/2);ctx.fillStyle="#000";ctx.fillRect(0,0,w,h);ctx.drawImage(source,dx,dy,dw,dh);const data=ctx.getImageData(0,0,w,h).data,out=new Uint8Array(count);
+
+ if(mode==="mono"){if(dither){for(let p=0,i=0;p<count;p++,i+=4)gb[p]=.299*data[i]+.587*data[i+1]+.114*data[i+2];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x,v=clamp(gb[p],0,255),k=nearestGray(v,palette);out[p]=k;const e=v-palette[k].lum;if(x+1<w)gb[p+1]+=e*7/16;if(y+1<h){if(x>0)gb[p+w-1]+=e*3/16;gb[p+w]+=e*5/16;if(x+1<w)gb[p+w+1]+=e/16;}}}else for(let i=0,p=0;i<data.length;i+=4,p++)out[p]=nearestGray(.299*data[i]+.587*data[i+1]+.114*data[i+2],palette);
+
+ }else{if(dither){for(let p=0,i=0;p<count;p++,i+=4){const q=p*3;cb[q]=data[i];cb[q+1]=data[i+1];cb[q+2]=data[i+2];}for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x,q=p*3,r=clamp(cb[q],0,255),g=clamp(cb[q+1],0,255),b=clamp(cb[q+2],0,255),k=nearest(r,g,b,palette),c=palette[k].rgb;out[p]=k;const er=r-c[0],eg=g-c[1],eb=b-c[2];const add=(n,f)=>{cb[n]+=er*f;cb[n+1]+=eg*f;cb[n+2]+=eb*f;};if(x+1<w)add(q+3,7/16);if(y+1<h){if(x>0)add(q+(w-1)*3,3/16);add(q+w*3,5/16);if(x+1<w)add(q+(w+1)*3,1/16);}}}else for(let i=0,p=0;i<data.length;i+=4,p++)out[p]=nearest(data[i],data[i+1],data[i+2],palette);}return out;}
+
+function renderPreview(a,p,w,h){const im=ctx.createImageData(w,h);for(let i=0;i<a.length;i++){const c=p[a[i]].rgb,q=i*4;im.data[q]=c[0];im.data[q+1]=c[1];im.data[q+2]=c[2];im.data[q+3]=255;}ctx.putImageData(im,0,0);}
+
+function makePlayerCode(b64,w,h,fps,frames,palette,limit,x,y,z,reverse,kind){const names=palette.map(p=>p.name),chunks=[];for(let i=0;i<b64.length;i+=16000)chunks.push(JSON.stringify(b64.slice(i,i+16000)));return `// Bloxd ${kind} player | ${w}x${h} | ${fps} FPS | ${frames} frames
+
 var VP_W=${w},VP_H=${h},VP_FPS=${fps},VP_FRAMES=${frames};
-var VP_X=${x},VP_Y=${y},VP_Z=${z},VP_LIMIT=${budget};
+
+var VP_X=${x},VP_Y=${y},VP_Z=${z},VP_LIMIT=${limit},VP_REVERSE_X=${reverse};
+
 var VP_BLOCKS=${JSON.stringify(names)};
-var VP_B64=${literal};
+
+var VP_B64=${chunks.join("+\\n")||'""'};
+
 var VP_ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
 var VP_BIN="",VP_ACC=0,VP_BITS=0;
-for(var vp_i=0;vp_i<VP_B64.length;vp_i++){
- var vp_v=VP_ALPHA.indexOf(VP_B64.charAt(vp_i));
- if(vp_v<0)continue;
- VP_ACC=(VP_ACC<<6)|vp_v;VP_BITS+=6;
- if(VP_BITS>=8){VP_BITS-=8;VP_BIN+=String.fromCharCode((VP_ACC>>VP_BITS)&255);}
-}
+
+for(var vp_i=0;vp_i<VP_B64.length;vp_i++){var vp_v=VP_ALPHA.indexOf(VP_B64.charAt(vp_i));if(vp_v<0)continue;VP_ACC=(VP_ACC<<6)|vp_v;VP_BITS+=6;if(VP_BITS>=8){VP_BITS-=8;VP_BIN+=String.fromCharCode((VP_ACC>>VP_BITS)&255);}}
+
 function vpU32(p){return (VP_BIN.charCodeAt(p)|(VP_BIN.charCodeAt(p+1)<<8)|(VP_BIN.charCodeAt(p+2)<<16)|(VP_BIN.charCodeAt(p+3)<<24))>>>0;}
-var VP_OFF=[],VP_PTR=0;
-for(var vp_f=0;vp_f<VP_FRAMES;vp_f++){VP_OFF.push(VP_PTR);VP_PTR+=4+vpU32(VP_PTR)*5;}
+
+var VP_OFF=[],VP_PTR=0;for(var vp_f=0;vp_f<VP_FRAMES;vp_f++){VP_OFF.push(VP_PTR);VP_PTR+=4+vpU32(VP_PTR)*5;}
+
 var VP_FRAME=0,VP_TIME=0,VP_POS=0,VP_COUNT=vpU32(0),VP_DATA=4;
-tick=(ms)=>{
- if(!Number.isFinite(ms)||ms<0)ms=0;
- VP_TIME+=ms;
- if(VP_POS>=VP_COUNT&&VP_TIME>=1000/VP_FPS){
-  VP_TIME%=1000/VP_FPS;
-  VP_FRAME=(VP_FRAME+1)%VP_FRAMES;
-  VP_DATA=VP_OFF[VP_FRAME]+4;
-  VP_COUNT=vpU32(VP_OFF[VP_FRAME]);
-  VP_POS=0;
- }
- var done=0;
- while(VP_POS<VP_COUNT&&(VP_LIMIT===0||done<VP_LIMIT)){
-  var p=VP_DATA+VP_POS*5;
-  var index=vpU32(p),color=VP_BIN.charCodeAt(p+4);
-  var bx=index%VP_W,by=Math.floor(index/VP_W);
-  var block=VP_BLOCKS[color];
-  if(typeof block!=="string")throw new Error("Invalid generated block palette index: "+color);
-  api.setBlock(VP_X+bx,VP_Y+VP_H-1-by,VP_Z,block);
-  VP_POS++;done++;
- }
-};
-`;
-}
-function validate(){
- const w=num("width",NaN),h=num("height",NaN),fps=num("fps",NaN),seconds=num("seconds",NaN),speed=num("speed",NaN);
- if(!Number.isSafeInteger(w)||w<1||!Number.isSafeInteger(h)||h<1)throw Error("幅と高さは1以上の整数にしてください。");
- if(!Number.isFinite(fps)||fps<=0||fps>60)throw Error("FPSは0より大きく60以下にしてください。");
- if(!Number.isFinite(seconds)||seconds<0)throw Error("秒数は0以上にしてください。");
- if(!Number.isFinite(speed)||speed<0||!Number.isSafeInteger(Math.floor(speed)))throw Error("配置速度は0以上の整数にしてください。");
- const pixels=w*h;if(!Number.isSafeInteger(pixels)||pixels>16000000)throw Error("解像度が大きすぎます。16,000,000ピクセル以下にしてください。");
- const coords=["posX","posY","posZ"].map(id=>num(id,NaN));
- if(!coords.every(Number.isSafeInteger))throw Error("座標は安全な整数で入力してください。");
- return {w,h,fps,seconds,budget:Math.floor(speed),pixels,coords};
-}
-cancelBtn.addEventListener("click",()=>{if(converting){abortFlag=true;cancelBtn.disabled=true;status("中断処理中…");}});
-convert.addEventListener("click",async()=>{
- if(converting||!ready)return;
- let s;try{s=validate();}catch(e){status(e.message);return;}
- const duration=s.seconds===0?video.duration:Math.min(video.duration,s.seconds);
- const frames=Math.max(1,Math.ceil(duration*s.fps));
- if(!Number.isSafeInteger(frames)||frames>100000) {status("フレーム数が多すぎます。FPSまたは秒数を下げてください。");return;}
- if(frames*s.pixels>20000000&&!confirm("総処理ピクセル数が大きく、時間とメモリを多く使います。続行しますか？"))return;
- const palette=paletteForSettings(),mode=$("colorMode").value,dither=$("dither").checked;
- if(!palette.length){status("使用可能なブロックがありません。");return;}
- converting=true;abortFlag=false;convert.disabled=true;cancelBtn.classList.remove("hidden");cancelBtn.disabled=false;
- $("copy").disabled=true;$("download").disabled=true;output.value="";generated="";
- $("progress").max=frames;$("progress").value=0;$("frameStat").textContent="0 / "+frames;$("pixelStat").textContent=s.pixels.toLocaleString();$("dataStat").textContent="0 KB";
- state("変換中");let writer=null,colorBuf=null,grayBuf=null;
- try{
-  canvas.width=s.w;canvas.height=s.h;
-  colorBuf=dither&&mode==="color"?new Float32Array(s.pixels*3):null;
-  grayBuf=dither&&mode==="mono"?new Float32Array(s.pixels):null;
-  writer=new DeltaWriter();
-  for(let f=0;f<frames;f++){
-   if(abortFlag)throw Error("変換が中断されました。");
-   await seek(f/s.fps);
-   const indices=convertFrame(s.w,s.h,palette,mode,dither,colorBuf,grayBuf);
-   writer.add(indices);
-   if(f===0||f%Math.max(1,Math.floor(s.fps/2))===0||f===frames-1){
-    renderPreview(indices,palette,s.w,s.h);$("progress").value=f+1;$("frameStat").textContent=(f+1)+" / "+frames;
-    status("フレーム変換中: "+(f+1)+"/"+frames+"\n解像度: "+s.w+"×"+s.h+"\nブロック: "+s.pixels.toLocaleString()+"\nパレット: "+palette.length+"種類");
-    await sleep();
-   }
-  }
-  colorBuf=null;grayBuf=null;if(abortFlag)throw Error("変換が中断されました。");
-  state("差分圧縮中");status("差分データをBase64に変換中…");await sleep();
-  const data=await writer.base64();if(abortFlag)throw Error("変換が中断されました。");
-  $("dataStat").textContent=formatBytes(data.length*.75);
-  state("World Code生成中");status("World Codeを組み立て中…");await sleep();
-  generated=makePlayerCode(data,s.w,s.h,s.fps,frames,palette,s.budget,...s.coords,mode);
-  output.value=generated;$("copy").disabled=false;$("download").disabled=false;$("progress").value=frames;
-  status("生成完了！\n解像度: "+s.w+"×"+s.h+"（"+s.pixels.toLocaleString()+"ブロック）\n再生: "+s.fps+" FPS / "+frames+"フレーム / 約"+duration.toFixed(2)+"秒\nパレット: "+palette.length+"種類\nディザリング: "+(dither?"ON":"OFF")+"\n配置速度: "+(s.budget===0?"上限なし":s.budget+"ブロック/tick")+"\n差分データ: "+formatBytes(data.length*.75)+"\nコードサイズ: "+formatBytes(new Blob([generated]).size));
-  state("生成完了");
- }catch(e){
-  generated="";output.value="";$("copy").disabled=true;$("download").disabled=true;status("エラー: "+(e.message||String(e)));state(abortFlag?"中断":"エラー");
- }finally{
-  colorBuf=null;grayBuf=null;writer=null;converting=false;abortFlag=false;convert.disabled=!ready;cancelBtn.classList.add("hidden");cancelBtn.disabled=false;
- }
+
+tick=(ms)=>{if(!Number.isFinite(ms)||ms<0)ms=0;VP_TIME+=ms;if(VP_POS>=VP_COUNT&&VP_TIME>=1000/VP_FPS){VP_TIME%=1000/VP_FPS;VP_FRAME=(VP_FRAME+1)%VP_FRAMES;VP_DATA=VP_OFF[VP_FRAME]+4;VP_COUNT=vpU32(VP_OFF[VP_FRAME]);VP_POS=0;}var done=0;while(VP_POS<VP_COUNT&&(VP_LIMIT===0||done<VP_LIMIT)){var p=VP_DATA+VP_POS*5,index=vpU32(p),color=VP_BIN.charCodeAt(p+4),bx=index%VP_W,by=Math.floor(index/VP_W),wx=VP_REVERSE_X?VP_W-1-bx:bx,block=VP_BLOCKS[color];if(typeof block!=="string")throw new Error("Invalid palette index: "+color);api.setBlock(VP_X+wx,VP_Y+VP_H-1-by,VP_Z,block);VP_POS++;done++;}};
+
+`;}
+
+function validate(){const w=num("width",NaN),h=num("height",NaN),fps=num("fps",NaN),sec=num("seconds",NaN),speed=num("speed",NaN);if(!Number.isSafeInteger(w)||w<1||!Number.isSafeInteger(h)||h<1)throw Error("幅と高さは1以上の整数にしてください。");if(!Number.isFinite(fps)||fps<=0||fps>60)throw Error("FPSは0より大きく60以下にしてください。");if(!Number.isFinite(sec)||sec<0)throw Error("秒数は0以上にしてください。");if(!Number.isSafeInteger(speed)||speed<0)throw Error("配置速度は0以上の整数にしてください。");const pixels=w*h;if(!Number.isSafeInteger(pixels)||pixels>16000000)throw Error("解像度が大きすぎます。");const coords=["posX","posY","posZ"].map(id=>num(id,NaN));if(!coords.every(Number.isSafeInteger))throw Error("座標は整数で入力してください。");return{w,h,fps,sec,limit:speed,pixels,coords};}
+
+$("cancel").addEventListener("click",()=>{if(converting){abortFlag=true;$("cancel").disabled=true;status("中断処理中…");}});
+
+$("convert").addEventListener("click",async()=>{if(converting||!ready)return;let s;try{s=validate();}catch(e){status(e.message);return;}const duration=sourceType==="image"?1/s.fps:(s.sec===0?video.duration:Math.min(video.duration,s.sec)),frames=sourceType==="image"?1:Math.max(1,Math.ceil(duration*s.fps));if(!Number.isSafeInteger(frames)||frames>100000){status("フレーム数が多すぎます。");return;}if(frames*s.pixels>20000000&&!confirm("総処理ピクセル数が大きくなります。続行しますか？"))return;
+
+ const palette=paletteForSettings(),mode=$("colorMode").value,dither=$("dither").checked;if(!palette.length){status("使用可能なパレットがありません。");return;}
+
+ converting=true;abortFlag=false;$("convert").disabled=true;$("cancel").hidden=false;$("cancel").disabled=false;$("copy").disabled=$("download").disabled=true;output.value="";generated="";$("progress").max=frames;$("progress").value=0;$("frameStat").textContent="0 / "+frames;$("pixelStat").textContent=s.pixels.toLocaleString();$("dataStat").textContent="0 KB";state("変換中");let writer=null,cb=null,gb=null;
+
+ try{canvas.width=s.w;canvas.height=s.h;cb=dither&&mode==="color"?new Float32Array(s.pixels*3):null;gb=dither&&mode==="mono"?new Float32Array(s.pixels):null;writer=new DeltaWriter();let last=null;
+
+ for(let f=0;f<frames;f++){if(abortFlag)throw Error("変換が中断されました。");if(sourceType==="video")await seek(f/s.fps);const indices=convertFrame(s.w,s.h,palette,mode,dither,cb,gb);writer.add(indices);last=indices;if(f===0||f%Math.max(1,Math.floor(s.fps/2))===0||f===frames-1){renderPreview(indices,palette,s.w,s.h);$("progress").value=f+1;$("frameStat").textContent=(f+1)+" / "+frames;status("フレーム変換中: "+(f+1)+"/"+frames+"\\n解像度: "+s.w+"×"+s.h);await sleep();}}
+
+ cb=gb=null;if(abortFlag)throw Error("変換が中断されました。");state("圧縮中");status("差分データをBase64に変換中…");await sleep();const b64=await writer.base64();if(abortFlag)throw Error("変換が中断されました。");$("dataStat").textContent=formatBytes(b64.length*.75);state("コード生成中");generated=makePlayerCode(b64,s.w,s.h,s.fps,frames,palette,s.limit,...s.coords,$("reverseX").checked,sourceType);output.value=generated;$("copy").disabled=$("download").disabled=false;$("progress").value=frames;status("生成完了！\\n種類: "+(sourceType==="image"?"画像":"動画")+"\\n解像度: "+s.w+"×"+s.h+"（"+s.pixels.toLocaleString()+"ブロック）\\nフレーム: "+frames+" / "+(sourceType==="image"?"静止画":s.fps+" FPS")+"\\nパレット: "+palette.length+"種類\\n差分データ: "+formatBytes(b64.length*.75)+"\\nコードサイズ: "+formatBytes(new Blob([generated]).size));state("生成完了");
+
+ }catch(e){generated="";output.value="";$("copy").disabled=$("download").disabled=true;status("エラー: "+(e.message||String(e)));state(abortFlag?"中断":"エラー");}
+
+ finally{cb=gb=writer=null;converting=false;abortFlag=false;$("convert").disabled=!ready;$("cancel").hidden=true;$("cancel").disabled=false;}
+
 });
-$("copy").addEventListener("click",async()=>{
- if(!generated)return;
- try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(generated);status("World Codeをコピーしました！");return;}}catch(e){}
- output.focus();output.select();output.setSelectionRange(0,output.value.length);
- try{if(document.execCommand("copy")){status("World Codeをコピーしました！");return;}}catch(e){}
- status("自動コピーできません。コード欄を長押ししてコピーしてください。");
-});
-$("download").addEventListener("click",()=>{
- if(!generated)return;
- const blob=new Blob([generated],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=u;a.download="bloxd_video_world_code.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
-});
+
+$("copy").addEventListener("click",async()=>{if(!generated)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(generated);status("World Codeをコピーしました！");return;}}catch(e){}output.focus();output.select();output.setSelectionRange(0,output.value.length);try{if(document.execCommand("copy")){status("コピーしました！");return;}}catch(e){}status("自動コピーできません。コード欄を長押ししてコピーしてください。");});
+
+$("download").addEventListener("click",()=>{if(!generated)return;const b=new Blob([generated],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="bloxd_world_code.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);});
+
 window.addEventListener("pagehide",()=>{clearTimeout(loadTimer);if(objectUrl)URL.revokeObjectURL(objectUrl);});
+
 })();
+
 </script>
+
 </body></html>
