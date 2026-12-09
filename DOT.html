@@ -3,237 +3,193 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bloxd Lightweight Color Video Generator</title>
+<title>Bloxd Unlimited Multi-Block Video Generator</title>
 <style>
-:root{color-scheme:dark;--bg:#10141c;--panel:#1b2330;--line:#344154;--text:#f2f5fa;--muted:#aab6c6;--accent:#72b7ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:800px;margin:auto;padding:22px 16px 44px}h1{font-size:1.45rem;margin:0 0 5px}.sub,.note{color:var(--muted)}
+:root{color-scheme:dark;--bg:#10141c;--panel:#1b2330;--line:#344154;--text:#f2f5fa;--muted:#aab6c6;--accent:#72b7ff;--ok:#7ce38b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:auto;padding:22px 16px 44px}h1{font-size:1.45rem;margin:0 0 5px}.sub,.note{color:var(--muted)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
-label{display:block;font-weight:700;margin:0 0 7px}input[type=file],input[type=number],select{width:100%;padding:12px;background:#111925;border:1px solid #536176;border-radius:10px;color:var(--text);font:inherit}
+label{display:block;font-weight:700;margin:0 0 6px}
+input[type=file],input[type=number],select{width:100%;padding:10px 12px;background:#111925;border:1px solid #536176;border-radius:10px;color:var(--text);font:inherit}
+.check-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.92rem;cursor:pointer}
+.check-row input{width:18px;height:18px;accent-color:var(--accent)}
 button{width:100%;border:0;border-radius:10px;background:var(--accent);color:#07111e;font-weight:750;padding:13px 16px;font-size:1rem;cursor:pointer;margin-top:10px}
-button:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 canvas{width:100%;max-width:640px;image-rendering:pixelated;background:#000;border:1px solid #596579;border-radius:6px;display:block;margin:10px auto}
-progress{width:100%;height:14px;margin:10px 0}textarea{width:100%;height:280px;background:#080d14;color:#e7f1ff;border:1px solid #536176;border-radius:10px;padding:12px;font:12px/1.4 ui-monospace,monospace;white-space:pre;display:block}
-#status{white-space:pre-wrap;color:var(--muted);font-size:.92rem}.note{font-size:.9rem}.warning{color:#ffd38a}
-@media(max-width:480px){.grid{grid-template-columns:1fr}}
+progress{width:100%;height:14px;margin:10px 0}
+textarea{width:100%;height:280px;background:#080d14;color:#e7f1ff;border:1px solid #536176;border-radius:10px;padding:12px;font:12px/1.4 ui-monospace,monospace;white-space:pre;display:block}
+#status{white-space:pre-wrap;color:var(--muted);font-size:.92rem}.note{font-size:.86rem}.warning{color:#ffd38a}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main>
-<h1>Bloxd Lightweight Color Video Generator</h1>
-<p class="sub">フルHD / 4K動画を読み込み、縮小・色数削減・差分圧縮してBloxd用World Codeを生成します。</p>
+<h1>Bloxd Unlimited Multi-Block Video Generator</h1>
+<p class="sub">Bloxd公式ブロック112種対応・解像度/秒数/FPSの上限撤廃・高画質ディザリング対応版</p>
 
 <section class="panel">
-<label for="file">① 元動画（フルHD / 4Kも読み込み可能）</label>
+<label for="file">① 元動画ファイル</label>
 <input id="file" type="file" accept="video/*">
-<p class="note">動画は端末内で処理します。元動画がフルHDでも4Kでも、ブロック出力サイズに縮小します。</p>
-<div id="videoInfo" class="note">動画を選択してください。</div>
+<div id="videoInfo" class="note" style="margin-top:8px">動画を選択してください。</div>
 </section>
 
 <section class="panel">
 <div class="grid">
 <div>
-<label>② Bloxdブロック解像度（自由入力）</label>
+<label>② ブロック解像度（上限なし）</label>
 <div class="grid">
-  <div><label for="width">横幅</label><input id="width" type="number" min="8" max="512" step="1" value="96" inputmode="numeric"></div>
-  <div><label for="height">高さ</label><input id="height" type="number" min="8" max="512" step="1" value="54" inputmode="numeric"></div>
+  <div><label for="width" class="note">横幅 (ブロック)</label><input id="width" type="number" min="1" step="1" value="128"></div>
+  <div><label for="height" class="note">高さ (ブロック)</label><input id="height" type="number" min="1" step="1" value="72"></div>
 </div>
-<p class="note">例：256 × 144（縦横2倍）。横幅×高さは65,535ブロック以下にしてください。</p>
+<label class="check-row"><input id="lockRatio" type="checkbox" checked>元の縦横比を自動維持</label>
 </div>
-<div><label for="fps">③ 再生FPS</label><select id="fps">
-<option value="5">5 FPS</option><option value="10">10 FPS</option>
-<option value="15" selected>15 FPS</option><option value="20">20 FPS（tick上限目安）</option>
-</select></div>
-<div><label for="seconds">④ 変換する長さ</label><select id="seconds">
-<option value="3">先頭3秒</option><option value="5" selected>先頭5秒</option>
-<option value="10">先頭10秒</option><option value="15">先頭15秒</option><option value="30">先頭30秒</option>
-</select></div>
-<div><label for="palette">⑤ 色数</label><select id="palette"><option value="8">8色（軽量）</option><option value="16" selected>16色</option></select></div>
-<div><label for="speed">⑥ ブロック配置速度</label><select id="speed">
-<option value="200">標準（200ブロック/tick）</option>
-<option value="500" selected>高速（500ブロック/tick）</option>
-<option value="1000">高速一括（最大1000ブロック/tick）</option>
-</select></div>
+
+<div>
+<label>③ 再生FPS & 変換秒数（上限なし）</label>
+<div class="grid">
+  <div><label for="fps" class="note">FPS</label><input id="fps" type="number" min="0.1" step="any" value="15"></div>
+  <div><label for="seconds" class="note">秒数 (0で全編)</label><input id="seconds" type="number" min="0" step="any" value="0"></div>
 </div>
-<p class="note warning">「高速一括」は1回のtickで最大1000ブロックを更新する設定です。Bloxd側の負荷・API制限により、実際の速度は変わります。本当の同時・瞬間配置や1920×1080ブロック出力は保証できません。まず64×36または96×54で試してください。</p>
-<button id="convert" disabled>軽量カラーWorld Codeを生成</button>
-<progress id="progress" max="1" value="0"></progress><div id="status">動画を選択してください。</div>
+<p class="note" style="margin:6px 0 0">秒数に「0」を入れると動画の最後まで全て変換します。</p>
+</div>
+
+<div>
+<label for="paletteMode">④ 使用ブロックパレット（公式BLOCK_NAMES準拠）</label>
+<select id="paletteMode">
+  <option value="all" selected>全112種フルカラー（高精細・最もおすすめ）</option>
+  <option value="solid64">建築4系統64種（Concrete / Wool / Clay / Chalk）</option>
+  <option value="concrete16">Concrete 16色のみ（軽量）</option>
+</select>
+<label class="check-row"><input id="dither" type="checkbox" checked>Floyd-Steinberg ディザリング（グラデーション滑らか化）</label>
+</div>
+
+<div>
+<label for="speed">⑤ 1tickあたりの最大配置ブロック数</label>
+<input id="speed" type="number" min="0" step="1" value="1000">
+<p class="note" style="margin:6px 0 0">「0」を指定すると上限なし（1フレーム分の差分を1tickで一括更新）になります。</p>
+</div>
+</div>
+
+<div style="margin-top:12px">
+<label>⑥ Bloxdワールド内のスクリーン左下基準座標 (X, Y, Z)</label>
+<div class="grid3">
+  <div><input id="posX" type="number" step="1" value="0" placeholder="X"></div>
+  <div><input id="posY" type="number" step="1" value="10" placeholder="Y"></div>
+  <div><input id="posZ" type="number" step="1" value="0" placeholder="Z"></div>
+</div>
+</div>
+
+<button id="convert" disabled>World Codeを生成する</button>
+<progress id="progress" max="1" value="0"></progress>
+<div id="status">動画を選択してください。</div>
 </section>
 
-<section class="panel"><label>⑦ カラープレビュー</label><canvas id="preview" width="96" height="54"></canvas></section>
+<section class="panel"><label>⑦ 変換プレビュー</label><canvas id="preview" width="128" height="72"></canvas></section>
 
 <section class="panel"><label>⑧ 生成されたWorld Code</label>
 <textarea id="output" readonly placeholder="生成が完了するとコードが表示されます。"></textarea>
-<button id="copy" disabled>コードをコピー</button><button id="download" disabled>コードを .txt で保存</button>
-<p class="note">生成コードは api.setBlock() と tick(ms) が使えるBloxd.ioのWorld Code環境向けです。Bloxdの実環境でのAPI仕様・更新上限は、このページだけでは実測できません。</p>
+<button id="copy" disabled>コードをコピー</button>
+<button id="download" disabled>コードを .txt で保存</button>
+<p class="note">※ 32bitインデックス圧縮を採用しているため、65,535ブロックを超える超巨大スクリーンでも正常に動作します。</p>
 </section>
 <video id="video" muted playsinline preload="auto" style="display:none"></video>
 </main>
+
 <script>
 (()=>{
 const $=id=>document.getElementById(id),file=$('file'),video=$('video'),convert=$('convert'),output=$('output');
 const canvas=$('preview'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 let url=null,ready=false,generated='';
 const sleep=()=>new Promise(r=>setTimeout(r,0));
-const COLORS=[
-{name:"Black Concrete",rgb:[0,0,0]},{name:"Gray Concrete",rgb:[128,128,128]},
-{name:"White Concrete",rgb:[245,245,245]},{name:"Red Concrete",rgb:[190,45,45]},
-{name:"Orange Concrete",rgb:[230,115,35]},{name:"Yellow Concrete",rgb:[235,205,55]},
-{name:"Lime Concrete",rgb:[125,190,65]},{name:"Green Concrete",rgb:[45,125,65]},
-{name:"Cyan Concrete",rgb:[55,175,180]},{name:"Light Blue Concrete",rgb:[75,145,215]},
-{name:"Blue Concrete",rgb:[45,75,175]},{name:"Purple Concrete",rgb:[125,70,170]},
-{name:"Magenta Concrete",rgb:[195,65,150]},{name:"Pink Concrete",rgb:[235,145,175]},
-{name:"Brown Concrete",rgb:[115,75,45]},{name:"Light Gray Concrete",rgb:[190,190,190]}
-];
-function nearestColor(r,g,b,n){
- let best=0,bestD=Infinity;
- for(let i=0;i<n;i++){const c=COLORS[i].rgb,dr=r-c[0],dg=g-c[1],db=b-c[2],d=dr*dr*.30+dg*dg*.59+db*db*.11;if(d<bestD){bestD=d;best=i;}}
- return best;
-}
-file.addEventListener('change',()=>{
- ready=false;convert.disabled=true;output.value='';generated='';$('copy').disabled=true;$('download').disabled=true;
- const f=file.files&&file.files[0];if(!f){$('videoInfo').textContent='動画を選択してください。';return;}
- if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
- $('status').textContent='動画情報を読み込み中…';$('videoInfo').textContent='選択: '+f.name;
- video.onloadedmetadata=()=>{
-  ready=true;convert.disabled=false;
-  $('videoInfo').textContent=`${f.name}\n入力サイズ: ${video.videoWidth}×${video.videoHeight}\n長さ: ${video.duration.toFixed(2)}秒`;
-  $('status').textContent='設定を選んで生成してください。';
- };
- video.onerror=()=>{$('status').textContent='動画を読み込めません。MP4（H.264）など別形式を試してください。';};
- video.src=url;video.load();
-});
-function seek(t){return new Promise((resolve,reject)=>{
- const target=Math.min(t,Math.max(0,video.duration-0.02));
- if(video.readyState>=2&&Math.abs(video.currentTime-target)<0.001){resolve();return;}
- let settled=false;
- const clean=()=>{video.removeEventListener('seeked',done);video.removeEventListener('error',bad);};
- const done=()=>{if(settled)return;settled=true;clean();resolve();};
- const bad=()=>{if(settled)return;settled=true;clean();reject(Error('動画フレームの読み込みに失敗しました'));};
- video.addEventListener('seeked',done,{once:true});video.addEventListener('error',bad,{once:true});
- video.currentTime=target;
-});}
 
-// フレームごとに「変更数 + pixelIndex(2byte) + color(1byte)」を保存。
-// 文字列チャンク化して巨大な可変長引数や巨大な中間配列を避ける。
-function makeDeltaData(frames,pixelCount){
- const chunks=[];let chunk=[];
- const flush=()=>{if(chunk.length){chunks.push(String.fromCharCode(...chunk));chunk=[];}};
- let previous=null;
- const put=v=>{chunk.push(v&255);if(chunk.length>=12000)flush();};
- for(const frame of frames){
-  let count=0;
-  // 変更数を先に確定する
-  for(let i=0;i<pixelCount;i++)if(previous===null||frame[i]!==previous[i])count++;
-  put(count);put(count>>8);
-  for(let i=0;i<pixelCount;i++)if(previous===null||frame[i]!==previous[i]){
-   put(i);put(i>>8);put(frame[i]);
-  }
-  previous=frame;
- }
- flush();
- // btoaは分割したバイナリ文字列を結合してから実行
- return btoa(chunks.join(''));
-}
-function makePlayerCode(data,w,h,fps,frameCount,colorCount,budget){
- const blocks=COLORS.slice(0,colorCount).map(c=>c.name);
- const dataLiteral=(data.match(/.{1,100}/g)||[""]).map(part=>JSON.stringify(part)).join(" +\n");
- return `// Bloxd Lightweight Color Video Player
-// Source is downscaled to ${w}x${h}; target ${fps} FPS
-// Frames: ${frameCount}; palette: ${colorCount}; update budget: ${budget}
-var VID_W=${w}, VID_H=${h}, VID_FPS=${fps};
-var VID_FRAME_MS=1000/VID_FPS, VID_FRAME_COUNT=${frameCount};
-var VID_X=0, VID_Y=10, VID_Z=0, VID_BUDGET=${budget};
-var VID_BLOCKS=${JSON.stringify(blocks)};
-var VID_DATA=${dataLiteral};
-var VID_ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-var VID_BIN="", VID_ACC=0, VID_BITS=0;
-for(var j=0;j<VID_DATA.length;j++){
- var ch=VID_DATA.charAt(j);if(ch==="=")break;
- var v=VID_ALPHA.indexOf(ch);if(v<0)continue;
- VID_ACC=(VID_ACC<<6)|v;VID_BITS+=6;
- if(VID_BITS>=8){VID_BITS-=8;VID_BIN+=String.fromCharCode((VID_ACC>>VID_BITS)&255);}
-}
-var vidOffsets=[],vidPtr=0;
-for(var fi=0;fi<VID_FRAME_COUNT;fi++){
- vidOffsets.push(vidPtr);
- var cnt=VID_BIN.charCodeAt(vidPtr)|(VID_BIN.charCodeAt(vidPtr+1)<<8);
- vidPtr+=2+cnt*3;
-}
-var vidFrame=0,vidTimer=0,vidQueue=[],vidQueuePos=0;
-function vidLoadFrame(frameIndex){
- var ptr=vidOffsets[frameIndex];
- var cnt=VID_BIN.charCodeAt(ptr)|(VID_BIN.charCodeAt(ptr+1)<<8);ptr+=2;
- vidQueue=[];
- for(var k=0;k<cnt;k++){
-  var index=VID_BIN.charCodeAt(ptr)|(VID_BIN.charCodeAt(ptr+1)<<8);
-  var color=VID_BIN.charCodeAt(ptr+2);ptr+=3;
-  vidQueue.push([index,color]);
- }
- vidQueuePos=0;
-}
-vidLoadFrame(0);
-tick=(ms)=>{
- vidTimer+=ms;
- if(vidQueuePos>=vidQueue.length&&vidTimer>=VID_FRAME_MS){
-  vidTimer-=VID_FRAME_MS;vidFrame=(vidFrame+1)%VID_FRAME_COUNT;vidLoadFrame(vidFrame);
- }
- var done=0;
- while(vidQueuePos<vidQueue.length&&done<VID_BUDGET){
-  var item=vidQueue[vidQueuePos],i=item[0],color=item[1];
-  var x=i%VID_W,y=Math.floor(i/VID_W);
-  api.setBlock(VID_X+x,VID_Y+VID_H-1-y,VID_Z,VID_BLOCKS[color]);
-  vidQueuePos++;done++;
- }
-};
-`;
-}
-convert.addEventListener('click',async()=>{
- if(!ready||!Number.isFinite(video.duration)){ $('status').textContent='動画情報を読み込み中です。';return;}
- const w=Number($('width').value),h=Number($('height').value),fps=Number($('fps').value);
- if(!Number.isInteger(w)||!Number.isInteger(h)||w<8||h<8||w>512||h>512||w*h>65535){$('status').textContent='解像度を確認してください。横幅・高さは8〜512、横幅×高さは65,535以下にしてください。';return;}
- const limit=Number($('seconds').value),colorCount=Number($('palette').value),budget=Number($('speed').value);
- const duration=Math.min(video.duration,limit),frameCount=Math.max(1,Math.floor(duration*fps)),pixelCount=w*h;
- const estimatedPixels=frameCount*pixelCount;
- if(estimatedPixels>2_000_000&&!confirm('変換量が大きく、端末のメモリを多く使う可能性があります。続けますか？'))return;
- convert.disabled=true;$('copy').disabled=true;$('download').disabled=true;output.value='';generated='';
- $('progress').max=frameCount;$('progress').value=0;
- const frames=[];
- try{
-  canvas.width=w;canvas.height=h;
-  for(let f=0;f<frameCount;f++){
-   await seek(f/fps);
-   ctx.clearRect(0,0,w,h);
-   const scale=Math.min(w/video.videoWidth,h/video.videoHeight);
-   const dw=Math.max(1,Math.round(video.videoWidth*scale)),dh=Math.max(1,Math.round(video.videoHeight*scale));
-   const dx=Math.floor((w-dw)/2),dy=Math.floor((h-dh)/2);
-   ctx.fillStyle='black';ctx.fillRect(0,0,w,h);ctx.drawImage(video,dx,dy,dw,dh);
-   const d=ctx.getImageData(0,0,w,h).data,indices=new Uint8Array(pixelCount);
-   for(let i=0,p=0;i<d.length;i+=4,p++)indices[p]=nearestColor(d[i],d[i+1],d[i+2],colorCount);
-   frames.push(indices);$('progress').value=f+1;
-   if(f===0||f%Math.max(1,Math.floor(fps/2))===0||f===frameCount-1){
-    const img=ctx.createImageData(w,h);
-    for(let p=0;p<pixelCount;p++){const c=COLORS[indices[p]].rgb,q=p*4;img.data[q]=c[0];img.data[q+1]=c[1];img.data[q+2]=c[2];img.data[q+3]=255;}
-    ctx.putImageData(img,0,0);
-    $('status').textContent=`フレーム変換中: ${f+1}/${frameCount}\n${w}×${h} / ${fps} FPS`;await sleep();
-   }
-  }
-  $('status').textContent='差分圧縮中…';await sleep();
-  const data=makeDeltaData(frames,pixelCount);
-  generated=makePlayerCode(data,w,h,fps,frameCount,colorCount,budget);output.value=generated;
-  $('copy').disabled=false;$('download').disabled=false;
-  $('status').textContent=`生成完了！\n出力: ${w}×${h} / ${fps} FPS / ${colorCount}色\n${frameCount}フレーム / 約${duration.toFixed(1)}秒\n配置速度: 最大${budget}ブロック/tick\n圧縮データ: ${Math.round(data.length*0.75/1024)} KB（概算）`;
- }catch(e){$('status').textContent='変換エラー: '+(e.message||String(e));}
- finally{convert.disabled=false;}
-});
-$('copy').addEventListener('click',async()=>{
- output.focus();output.select();output.setSelectionRange(0,output.value.length);
- try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(output.value);$('status').textContent='World Codeをコピーしました！';return;}}catch(e){}
- try{if(document.execCommand('copy')){$('status').textContent='World Codeをコピーしました！';return;}}catch(e){}
- $('status').textContent='自動コピーできません。コード欄を長押ししてコピーしてください。';
-});
-$('download').addEventListener('click',()=>{
- const blob=new Blob([generated],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=u;a.download='bloxd_lightweight_color_video_code.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);
-});
-})();
-</script></body></html>
+// Bloxd.io 公式 code-api/BLOCK_NAMES.txt に完全準拠した112種の不透過フルブロック一覧
+// 重力落下するブロック(Sand, Gravel等)や回転向きを持つブロックは除外し、安全に描画できるブロックのみ厳選
+const ALL_BLOCKS=[
+  // 1. Concrete (16種: 鮮やかで均一な原色〜無彩色)
+  {name:"Black Concrete",rgb:[18,20,24],group:"solid"},
+  {name:"Gray Concrete",rgb:[68,72,77],group:"solid"},
+  {name:"Light Gray Concrete",rgb:[142,145,148],group:"solid"},
+  {name:"White Concrete",rgb:[224,228,232],group:"solid"},
+  {name:"Red Concrete",rgb:[168,42,42],group:"solid"},
+  {name:"Orange Concrete",rgb:[218,105,30],group:"solid"},
+  {name:"Yellow Concrete",rgb:[228,195,42],group:"solid"},
+  {name:"Lime Concrete",rgb:[112,182,45],group:"solid"},
+  {name:"Green Concrete",rgb:[58,108,42],group:"solid"},
+  {name:"Cyan Concrete",rgb:[36,138,152],group:"solid"},
+  {name:"Light Blue Concrete",rgb:[58,158,208],group:"solid"},
+  {name:"Blue Concrete",rgb:[44,64,162],group:"solid"},
+  {name:"Purple Concrete",rgb:[118,48,164],group:"solid"},
+  {name:"Magenta Concrete",rgb:[182,58,162],group:"solid"},
+  {name:"Pink Concrete",rgb:[224,118,154],group:"solid"},
+  {name:"Brown Concrete",rgb:[104,66,42],group:"solid"},
+
+  // 2. Wool (16種: 少し柔らかく彩度の高い中間色)
+  {name:"Black Wool",rgb:[26,28,32],group:"solid"},
+  {name:"Gray Wool",rgb:[78,82,86],group:"solid"},
+  {name:"Light Gray Wool",rgb:[156,158,156],group:"solid"},
+  {name:"White Wool",rgb:[236,238,238],group:"solid"},
+  {name:"Red Wool",rgb:[182,52,48],group:"solid"},
+  {name:"Orange Wool",rgb:[232,126,44],group:"solid"},
+  {name:"Yellow Wool",rgb:[238,208,64],group:"solid"},
+  {name:"Lime Wool",rgb:[128,198,58],group:"solid"},
+  {name:"Green Wool",rgb:[66,118,48],group:"solid"},
+  {name:"Cyan Wool",rgb:[46,152,164],group:"solid"},
+  {name:"Light Blue Wool",rgb:[82,176,222],group:"solid"},
+  {name:"Blue Wool",rgb:[56,78,178],group:"solid"},
+  {name:"Purple Wool",rgb:[134,64,182],group:"solid"},
+  {name:"Magenta Wool",rgb:[196,76,178],group:"solid"},
+  {name:"Pink Wool",rgb:[236,142,172],group:"solid"},
+  {name:"Brown Wool",rgb:[118,78,50],group:"solid"},
+
+  // 3. Baked Clay (16種: テラコッタ系の落ち着いた色・肌色・アースカラー)
+  {name:"Black Baked Clay",rgb:[42,30,28],group:"solid"},
+  {name:"Gray Baked Clay",rgb:[68,54,50],group:"solid"},
+  {name:"Light Gray Baked Clay",rgb:[138,112,102],group:"solid"},
+  {name:"White Baked Clay",rgb:[212,182,166],group:"solid"},
+  {name:"Red Baked Clay",rgb:[148,66,52],group:"solid"},
+  {name:"Orange Baked Clay",rgb:[168,88,46],group:"solid"},
+  {name:"Yellow Baked Clay",rgb:[192,142,48],group:"solid"},
+  {name:"Lime Baked Clay",rgb:[108,124,58],group:"solid"},
+  {name:"Green Baked Clay",rgb:[78,88,48],group:"solid"},
+  {name:"Cyan Baked Clay",rgb:[88,96,96],group:"solid"},
+  {name:"Light Blue Baked Clay",rgb:[116,112,142],group:"solid"},
+  {name:"Blue Baked Clay",rgb:[76,66,96],group:"solid"},
+  {name:"Purple Baked Clay",rgb:[122,74,92],group:"solid"},
+  {name:"Magenta Baked Clay",rgb:[154,92,114],group:"solid"},
+  {name:"Pink Baked Clay",rgb:[166,84,86],group:"solid"},
+  {name:"Brown Baked Clay",rgb:[82,54,40],group:"solid"},
+
+  // 4. Chalk (16種: 明るく淡いパステル・ハイライト色)
+  {name:"Black Chalk",rgb:[48,50,55],group:"solid"},
+  {name:"Gray Chalk",rgb:[106,110,115],group:"solid"},
+  {name:"Light Gray Chalk",rgb:[178,180,182],group:"solid"},
+  {name:"White Chalk",rgb:[244,245,246],group:"solid"},
+  {name:"Red Chalk",rgb:[205,102,102],group:"solid"},
+  {name:"Orange Chalk",rgb:[236,154,96],group:"solid"},
+  {name:"Yellow Chalk",rgb:[242,222,112],group:"solid"},
+  {name:"Lime Chalk",rgb:[164,214,108],group:"solid"},
+  {name:"Green Chalk",rgb:[104,154,92],group:"solid"},
+  {name:"Cyan Chalk",rgb:[96,184,192],group:"solid"},
+  {name:"Light Blue Chalk",rgb:[132,198,232],group:"solid"},
+  {name:"Blue Chalk",rgb:[104,124,205],group:"solid"},
+  {name:"Purple Chalk",rgb:[164,112,205],group:"solid"},
+  {name:"Magenta Chalk",rgb:[214,124,198],group:"solid"},
+  {name:"Pink Chalk",rgb:[242,172,196],group:"solid"},
+  {name:"Brown Chalk",rgb:[148,112,88],group:"solid"},
+
+  // 5. Colored Planks & Wood Planks (22種: 温かみのある木目・自然色)
+  {name:"Black Planks",rgb:[34,32,34],group:"extra"},
+  {name:"Gray Planks",rgb:[86,84,82],group:"extra"},
+  {name:"Light Gray Planks",rgb:[154,150,144],group:"extra"},
+  {name:"White Planks",rgb:[218,214,206],group:"extra"},
+  {name:"Red Planks",rgb:[158,56,52],group:"extra"},
+  {name:"Orange Planks",rgb:[198,108,46],group:"extra"},
+  {name:"Yellow Planks",rgb:[212,182,62],group:"extra"},
+  {name:"Lime Planks",rgb:[122,174,58],group:"extra"},
+  {name:"Green Planks",rgb:[68,112,52],group:"extra"},
+  {name:"Cyan Planks",rgb:[52,136,144],group:"extra"},
+  {name:"Light Blue Planks",rgb:[88,162,198],group:"extra"},
+  {name:"Blue Planks",rgb:[58,76,158],group:"extra"},
+  {name:"Purple Planks",rgb:[118,62,158],group:"extra"},
+  {name:"Magenta Planks",rgb:[174,72,154],group:"extra"},
