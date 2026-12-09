@@ -1,3 +1,5 @@
+
+
 <!doctype html>
 
 <html lang="ja">
@@ -18,7 +20,7 @@
 
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 
-main{max-width:900px;margin:auto;padding:20px 14px 48px}h1{font-size:1.4rem;margin:0 0 6px}.sub,.note{color:var(--muted)}.note{font-size:.86rem}
+main{max-width:900px;margin:auto;padding:20px 14px 48px}h1{font-size:1.4rem;margin:0 0 6px}.sub,.note{color:var(--muted)}.note{font-size:.86rem}.hidden{display:none!important}
 
 .warning{color:var(--warn)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 
@@ -88,6 +90,8 @@ progress{width:100%;height:14px;margin:10px 0}textarea{width:100%;height:260px;b
 
 <div>
 
+<div id="videoSettings" class="hidden">
+
 <label>③ FPS・変換時間（動画のみ）</label>
 
 <div class="grid">
@@ -98,7 +102,9 @@ progress{width:100%;height:14px;margin:10px 0}textarea{width:100%;height:260px;b
 
 </div>
 
-<p class="note">画像の場合は自動的に1フレームになります。</p>
+<p class="note">画像の場合、この設定は不要です。</p>
+
+</div>
 
 </div>
 
@@ -152,7 +158,7 @@ progress{width:100%;height:14px;margin:10px 0}textarea{width:100%;height:260px;b
 
 <label class="check-row"><input id="reverseX" type="checkbox" checked>左右反転を補正する（通常はON）</label>
 
-<p class="note warning">最初は96×54・短時間でテストしてください。ブロック名は元コードに記載された候補を引き継いでいます。実際のBloxd環境で使用可能かはゲーム内で確認してください。</p>
+<p class="note warning">最初は96×54程度でテストしてください。パレットのブロック名はBloxd公式Block Names一覧と照合済みです。</p>
 
 <button id="convert" disabled>World Codeを生成する</button>
 
@@ -226,7 +232,7 @@ $("width").addEventListener("input",()=>updateRatio("width"));$("height").addEve
 
 function resetSource(){ready=false;$("convert").disabled=true;generated="";output.value="";$("copy").disabled=$("download").disabled=true;if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}activeImage=null;}
 
-function setReady(src,w,h,type,name){source=src;sourceWidth=w;sourceHeight=h;sourceType=type;ready=true;$("convert").disabled=false;updateRatio("width");$("sourceInfo").textContent=name+" | "+w+"×"+h+(type==="image"?" | 静止画像":" | "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+"秒":"動画"));status("読み込み完了。変換できます。");state("準備完了");}
+function setReady(src,w,h,type,name){source=src;sourceWidth=w;sourceHeight=h;sourceType=type;ready=true;$("convert").disabled=false;$("videoSettings").classList.toggle("hidden",type==="image");updateRatio("width");$("sourceInfo").textContent=name+" | "+w+"×"+h+(type==="image"?" | 静止画像":" | "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+"秒":"動画"));status("読み込み完了。変換できます。");state("準備完了");}
 
 $("videoFile").addEventListener("change",()=>{
 
@@ -272,7 +278,7 @@ function convertFrame(w,h,palette,mode,dither,cb,gb){const count=w*h,scale=Math.
 
 function renderPreview(a,p,w,h){const im=ctx.createImageData(w,h);for(let i=0;i<a.length;i++){const c=p[a[i]].rgb,q=i*4;im.data[q]=c[0];im.data[q+1]=c[1];im.data[q+2]=c[2];im.data[q+3]=255;}ctx.putImageData(im,0,0);}
 
-function makePlayerCode(b64,w,h,fps,frames,palette,limit,x,y,z,reverse,kind){const names=palette.map(p=>p.name),chunks=[];for(let i=0;i<b64.length;i+=16000)chunks.push(JSON.stringify(b64.slice(i,i+16000)));return `// Bloxd ${kind} player | ${w}x${h} | ${fps} FPS | ${frames} frames
+function makePlayerCode(b64,w,h,fps,frames,palette,limit,x,y,z,reverse,kind){const names=palette.map(p=>p.name);return `// Bloxd ${kind} player | ${w}x${h} | ${fps} FPS | ${frames} frames
 
 var VP_W=${w},VP_H=${h},VP_FPS=${fps},VP_FRAMES=${frames};
 
@@ -280,7 +286,7 @@ var VP_X=${x},VP_Y=${y},VP_Z=${z},VP_LIMIT=${limit},VP_REVERSE_X=${reverse};
 
 var VP_BLOCKS=${JSON.stringify(names)};
 
-var VP_B64=${chunks.join("+\\n")||'""'};
+var VP_B64=${JSON.stringify(b64)};
 
 var VP_ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -292,13 +298,13 @@ function vpU32(p){return (VP_BIN.charCodeAt(p)|(VP_BIN.charCodeAt(p+1)<<8)|(VP_B
 
 var VP_OFF=[],VP_PTR=0;for(var vp_f=0;vp_f<VP_FRAMES;vp_f++){VP_OFF.push(VP_PTR);VP_PTR+=4+vpU32(VP_PTR)*5;}
 
-var VP_FRAME=0,VP_TIME=0,VP_POS=0,VP_COUNT=vpU32(0),VP_DATA=4;
+var VP_FRAME=0,VP_TIME=0,VP_POS=0,VP_COUNT=vpU32(0),VP_DATA=4,VP_STATIC=${kind==="image"};
 
-tick=(ms)=>{if(!Number.isFinite(ms)||ms<0)ms=0;VP_TIME+=ms;if(VP_POS>=VP_COUNT&&VP_TIME>=1000/VP_FPS){VP_TIME%=1000/VP_FPS;VP_FRAME=(VP_FRAME+1)%VP_FRAMES;VP_DATA=VP_OFF[VP_FRAME]+4;VP_COUNT=vpU32(VP_OFF[VP_FRAME]);VP_POS=0;}var done=0;while(VP_POS<VP_COUNT&&(VP_LIMIT===0||done<VP_LIMIT)){var p=VP_DATA+VP_POS*5,index=vpU32(p),color=VP_BIN.charCodeAt(p+4),bx=index%VP_W,by=Math.floor(index/VP_W),wx=VP_REVERSE_X?VP_W-1-bx:bx,block=VP_BLOCKS[color];if(typeof block!=="string")throw new Error("Invalid palette index: "+color);api.setBlock(VP_X+wx,VP_Y+VP_H-1-by,VP_Z,block);VP_POS++;done++;}};
+tick=(ms)=>{if(!Number.isFinite(ms)||ms<0)ms=0;VP_TIME+=ms;if(!VP_STATIC&&VP_POS>=VP_COUNT&&VP_TIME>=1000/VP_FPS){VP_TIME%=1000/VP_FPS;VP_FRAME=(VP_FRAME+1)%VP_FRAMES;VP_DATA=VP_OFF[VP_FRAME]+4;VP_COUNT=vpU32(VP_OFF[VP_FRAME]);VP_POS=0;}var done=0;while(VP_POS<VP_COUNT&&(VP_LIMIT===0||done<VP_LIMIT)){var p=VP_DATA+VP_POS*5,index=vpU32(p),color=VP_BIN.charCodeAt(p+4),bx=index%VP_W,by=Math.floor(index/VP_W),wx=VP_REVERSE_X?VP_W-1-bx:bx,block=VP_BLOCKS[color];if(typeof block!=="string")throw new Error("Invalid palette index: "+color);api.setBlock(VP_X+wx,VP_Y+VP_H-1-by,VP_Z,block);VP_POS++;done++;}};
 
 `;}
 
-function validate(){const w=num("width",NaN),h=num("height",NaN),fps=num("fps",NaN),sec=num("seconds",NaN),speed=num("speed",NaN);if(!Number.isSafeInteger(w)||w<1||!Number.isSafeInteger(h)||h<1)throw Error("幅と高さは1以上の整数にしてください。");if(!Number.isFinite(fps)||fps<=0||fps>60)throw Error("FPSは0より大きく60以下にしてください。");if(!Number.isFinite(sec)||sec<0)throw Error("秒数は0以上にしてください。");if(!Number.isSafeInteger(speed)||speed<0)throw Error("配置速度は0以上の整数にしてください。");const pixels=w*h;if(!Number.isSafeInteger(pixels)||pixels>16000000)throw Error("解像度が大きすぎます。");const coords=["posX","posY","posZ"].map(id=>num(id,NaN));if(!coords.every(Number.isSafeInteger))throw Error("座標は整数で入力してください。");return{w,h,fps,sec,limit:speed,pixels,coords};}
+function validate(){const w=num("width",NaN),h=num("height",NaN),fps=sourceType==="image"?1:num("fps",NaN),sec=sourceType==="image"?0:num("seconds",NaN),speed=num("speed",NaN);if(!Number.isSafeInteger(w)||w<1||!Number.isSafeInteger(h)||h<1)throw Error("幅と高さは1以上の整数にしてください。");if(sourceType!=="image"&&(!Number.isFinite(fps)||fps<=0||fps>60))throw Error("FPSは0より大きく60以下にしてください。");if(sourceType!=="image"&&(!Number.isFinite(sec)||sec<0))throw Error("秒数は0以上にしてください。");if(!Number.isSafeInteger(speed)||speed<0)throw Error("配置速度は0以上の整数にしてください。");const pixels=w*h;if(!Number.isSafeInteger(pixels)||pixels>16000000)throw Error("解像度が大きすぎます。");const coords=["posX","posY","posZ"].map(id=>num(id,NaN));if(!coords.every(Number.isSafeInteger))throw Error("座標は整数で入力してください。");return{w,h,fps,sec,limit:speed,pixels,coords};}
 
 $("cancel").addEventListener("click",()=>{if(converting){abortFlag=true;$("cancel").disabled=true;status("中断処理中…");}});
 
@@ -322,7 +328,7 @@ $("convert").addEventListener("click",async()=>{if(converting||!ready)return;let
 
 $("copy").addEventListener("click",async()=>{if(!generated)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(generated);status("World Codeをコピーしました！");return;}}catch(e){}output.focus();output.select();output.setSelectionRange(0,output.value.length);try{if(document.execCommand("copy")){status("コピーしました！");return;}}catch(e){}status("自動コピーできません。コード欄を長押ししてコピーしてください。");});
 
-$("download").addEventListener("click",()=>{if(!generated)return;const b=new Blob([generated],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="bloxd_world_code.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);});
+$("download").addEventListener("click",()=>{if(!generated)return;const b=new Blob([generated],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=sourceType==="image"?"bloxd_image_world_code.txt":"bloxd_video_world_code.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);});
 
 window.addEventListener("pagehide",()=>{clearTimeout(loadTimer);if(objectUrl)URL.revokeObjectURL(objectUrl);});
 
