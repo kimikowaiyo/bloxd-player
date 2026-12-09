@@ -103,10 +103,7 @@ const canvas=$('preview'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 let url=null,ready=false,generated='';
 const sleep=()=>new Promise(r=>setTimeout(r,0));
 
-// Bloxd.io 公式 code-api/BLOCK_NAMES.txt に完全準拠した112種の不透過フルブロック一覧
-// 重力落下するブロック(Sand, Gravel等)や回転向きを持つブロックは除外し、安全に描画できるブロックのみ厳選
 const ALL_BLOCKS=[
-  // 1. Concrete (16種: 鮮やかで均一な原色〜無彩色)
   {name:"Black Concrete",rgb:[18,20,24],group:"solid"},
   {name:"Gray Concrete",rgb:[68,72,77],group:"solid"},
   {name:"Light Gray Concrete",rgb:[142,145,148],group:"solid"},
@@ -124,7 +121,6 @@ const ALL_BLOCKS=[
   {name:"Pink Concrete",rgb:[224,118,154],group:"solid"},
   {name:"Brown Concrete",rgb:[104,66,42],group:"solid"},
 
-  // 2. Wool (16種: 少し柔らかく彩度の高い中間色)
   {name:"Black Wool",rgb:[26,28,32],group:"solid"},
   {name:"Gray Wool",rgb:[78,82,86],group:"solid"},
   {name:"Light Gray Wool",rgb:[156,158,156],group:"solid"},
@@ -142,7 +138,6 @@ const ALL_BLOCKS=[
   {name:"Pink Wool",rgb:[236,142,172],group:"solid"},
   {name:"Brown Wool",rgb:[118,78,50],group:"solid"},
 
-  // 3. Baked Clay (16種: テラコッタ系の落ち着いた色・肌色・アースカラー)
   {name:"Black Baked Clay",rgb:[42,30,28],group:"solid"},
   {name:"Gray Baked Clay",rgb:[68,54,50],group:"solid"},
   {name:"Light Gray Baked Clay",rgb:[138,112,102],group:"solid"},
@@ -160,7 +155,6 @@ const ALL_BLOCKS=[
   {name:"Pink Baked Clay",rgb:[166,84,86],group:"solid"},
   {name:"Brown Baked Clay",rgb:[82,54,40],group:"solid"},
 
-  // 4. Chalk (16種: 明るく淡いパステル・ハイライト色)
   {name:"Black Chalk",rgb:[48,50,55],group:"solid"},
   {name:"Gray Chalk",rgb:[106,110,115],group:"solid"},
   {name:"Light Gray Chalk",rgb:[178,180,182],group:"solid"},
@@ -178,7 +172,6 @@ const ALL_BLOCKS=[
   {name:"Pink Chalk",rgb:[242,172,196],group:"solid"},
   {name:"Brown Chalk",rgb:[148,112,88],group:"solid"},
 
-  // 5. Colored Planks & Wood Planks (22種: 温かみのある木目・自然色)
   {name:"Black Planks",rgb:[34,32,34],group:"extra"},
   {name:"Gray Planks",rgb:[86,84,82],group:"extra"},
   {name:"Light Gray Planks",rgb:[154,150,144],group:"extra"},
@@ -193,3 +186,288 @@ const ALL_BLOCKS=[
   {name:"Blue Planks",rgb:[58,76,158],group:"extra"},
   {name:"Purple Planks",rgb:[118,62,158],group:"extra"},
   {name:"Magenta Planks",rgb:[174,72,154],group:"extra"},
+  {name:"Pink Planks",rgb:[212,132,158],group:"extra"},
+  {name:"Brown Planks",rgb:[112,76,48],group:"extra"},
+  {name:"Maple Wood Planks",rgb:[168,134,84],group:"extra"},
+  {name:"Pine Wood Planks",rgb:[196,164,112],group:"extra"},
+  {name:"Plum Wood Planks",rgb:[126,64,68],group:"extra"},
+  {name:"Cedar Wood Planks",rgb:[156,92,62],group:"extra"},
+  {name:"Aspen Wood Planks",rgb:[214,198,156],group:"extra"},
+  {name:"Cherry Wood Planks",rgb:[186,116,104],group:"extra"},
+
+  {name:"Snow",rgb:[248,250,252],group:"extra"},
+  {name:"Chalk",rgb:[234,234,230],group:"extra"},
+  {name:"Marble",rgb:[226,226,228],group:"extra"},
+  {name:"Diorite",rgb:[188,188,190],group:"extra"},
+  {name:"Smooth Stone",rgb:[148,150,152],group:"extra"},
+  {name:"Andesite",rgb:[130,132,134],group:"extra"},
+  {name:"Stone",rgb:[118,120,122],group:"extra"},
+  {name:"Cobblestone",rgb:[104,106,108],group:"extra"},
+  {name:"Deepslate",rgb:[64,66,72],group:"extra"},
+  {name:"Blackstone",rgb:[42,40,46],group:"extra"},
+  {name:"Obsidian",rgb:[24,18,34],group:"extra"},
+  {name:"Block of Coal",rgb:[28,28,30],group:"extra"},
+  {name:"Block of Iron",rgb:[216,216,218],group:"extra"},
+  {name:"Block of Gold",rgb:[242,204,56],group:"extra"},
+  {name:"Block of Diamond",rgb:[96,228,218],group:"extra"},
+  {name:"Block of Emerald",rgb:[52,196,94],group:"extra"},
+  {name:"Block of Lapis Lazuli",rgb:[38,68,168],group:"extra"},
+  {name:"Block of Ruby",rgb:[188,36,56],group:"extra"},
+  {name:"Block of Amethyst",rgb:[148,88,198],group:"extra"},
+  {name:"Sandstone",rgb:[216,204,152],group:"extra"},
+  {name:"Red Sandstone",rgb:[178,94,52],group:"extra"},
+  {name:"Yellowstone",rgb:[214,192,84],group:"extra"},
+  {name:"Granite",rgb:[152,106,92],group:"extra"},
+  {name:"Clay",rgb:[156,162,172],group:"extra"},
+  {name:"Dirt",rgb:[126,90,62],group:"extra"},
+  {name:"Bricks",rgb:[152,74,58],group:"extra"}
+];
+
+function getActivePalette(){
+  const mode=$('paletteMode').value;
+  if(mode==='concrete16')return ALL_BLOCKS.slice(0,16);
+  if(mode==='solid64')return ALL_BLOCKS.filter(b=>b.group==='solid');
+  return ALL_BLOCKS;
+}
+
+function nearestColor(r,g,b,palette){
+  let best=0,bestD=Infinity;
+  for(let i=0;i<palette.length;i++){
+    const c=palette[i].rgb;
+    const rmean=(r+c[0])*0.5;
+    const dr=r-c[0],dg=g-c[1],db=b-c[2];
+    const d=(((512+rmean)*dr*dr)>>8) + 4*dg*dg + (((767-rmean)*db*db)>>8);
+    if(d<bestD){bestD=d;best=i;}
+  }
+  return best;
+}
+
+$('width').addEventListener('input',()=>{
+  if(!$('lockRatio').checked||!ready||!video.videoWidth)return;
+  const w=Math.max(1,Math.round(Number($('width').value)||1));
+  $('height').value=Math.max(1,Math.round(w*(video.videoHeight/video.videoWidth)));
+});
+$('height').addEventListener('input',()=>{
+  if(!$('lockRatio').checked||!ready||!video.videoHeight)return;
+  const h=Math.max(1,Math.round(Number($('height').value)||1));
+  $('width').value=Math.max(1,Math.round(h*(video.videoWidth/video.videoHeight)));
+});
+
+file.addEventListener('change',()=>{
+  ready=false;convert.disabled=true;output.value='';generated='';$('copy').disabled=true;$('download').disabled=true;
+  const f=file.files&&file.files[0];if(!f){$('videoInfo').textContent='動画を選択してください。';return;}
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
+  $('status').textContent='動画情報を読み込み中…';$('videoInfo').textContent='選択: '+f.name;
+  video.onloadedmetadata=()=>{
+    ready=true;convert.disabled=false;
+    if($('lockRatio').checked&&video.videoWidth&&video.videoHeight){
+      const w=Math.max(1,Math.round(Number($('width').value)||128));
+      $('height').value=Math.max(1,Math.round(w*(video.videoHeight/video.videoWidth)));
+    }
+    $('videoInfo').textContent=`${f.name} | 元解像度: ${video.videoWidth}×${video.videoHeight} | 長さ: ${video.duration.toFixed(2)}秒`;
+    $('status').textContent='準備完了。「World Codeを生成する」を押してください。';
+  };
+  video.onerror=()=>{$('status').textContent='動画を読み込めません。MP4（H.264）など別形式を試してください。';};
+  video.src=url;video.load();
+});
+
+function seek(t){return new Promise((resolve,reject)=>{
+  const target=Math.min(t,Math.max(0,video.duration-0.01));
+  if(video.readyState>=2&&Math.abs(video.currentTime-target)<0.001){resolve();return;}
+  let settled=false;
+  const clean=()=>{video.removeEventListener('seeked',done);video.removeEventListener('error',bad);};
+  const done=()=>{if(settled)return;settled=true;clean();resolve();};
+  const bad=()=>{if(settled)return;settled=true;clean();reject(Error('動画フレームの読み込みに失敗しました'));};
+  video.addEventListener('seeked',done,{once:true});video.addEventListener('error',bad,{once:true});
+  video.currentTime=target;
+});}
+
+function makeDeltaData(frames,pixelCount){
+  const chunks=[];let chunk=[];
+  const flush=()=>{if(chunk.length){chunks.push(String.fromCharCode(...chunk));chunk=[];}};
+  let previous=null;
+  const put8=v=>{chunk.push(v&255);if(chunk.length>=16384)flush();};
+  const put32=v=>{put8(v);put8(v>>>8);put8(v>>>16);put8(v>>>24);};
+
+  for(const frame of frames){
+    let count=0;
+    for(let i=0;i<pixelCount;i++)if(previous===null||frame[i]!==previous[i])count++;
+    put32(count);
+    for(let i=0;i<pixelCount;i++)if(previous===null||frame[i]!==previous[i]){
+      put32(i);put8(frame[i]);
+    }
+    previous=frame;
+  }
+  flush();
+  return btoa(chunks.join(''));
+}
+
+function makePlayerCode(data,w,h,fps,frameCount,palette,budget,px,py,pz){
+  const blocks=palette.map(c=>c.name);
+  const dataLiteral=(data.match(/.{1,120}/g)||[""]).map(part=>JSON.stringify(part)).join(" +
+");
+  return `// Bloxd Unlimited Multi-Block Video Player
+// Resolution: ${w}x${h} | FPS: ${fps} | Frames: ${frameCount} | Blocks: ${blocks.length}
+var VID_W=${w}, VID_H=${h}, VID_FPS=${fps};
+var VID_FRAME_MS=1000/VID_FPS, VID_FRAME_COUNT=${frameCount};
+var VID_X=${px}, VID_Y=${py}, VID_Z=${pz}, VID_BUDGET=${budget};
+var VID_BLOCKS=${JSON.stringify(blocks)};
+var VID_DATA=${dataLiteral};
+
+var VID_ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+var VID_BIN="", VID_ACC=0, VID_BITS=0;
+for(var j=0;j<VID_DATA.length;j++){
+  var ch=VID_DATA.charAt(j);if(ch==="=")break;
+  var v=VID_ALPHA.indexOf(ch);if(v<0)continue;
+  VID_ACC=(VID_ACC<<6)|v;VID_BITS+=6;
+  if(VID_BITS>=8){VID_BITS-=8;VID_BIN+=String.fromCharCode((VID_ACC>>VID_BITS)&255);}
+}
+
+function vidU32(p){
+  return (VID_BIN.charCodeAt(p)|(VID_BIN.charCodeAt(p+1)<<8)|(VID_BIN.charCodeAt(p+2)<<16)|(VID_BIN.charCodeAt(p+3)<<24))>>>0;
+}
+
+var vidOffsets=[], vidPtr=0;
+for(var fi=0;fi<VID_FRAME_COUNT;fi++){
+  vidOffsets.push(vidPtr);
+  var cnt=vidU32(vidPtr);
+  vidPtr+=4+cnt*5;
+}
+
+var vidFrame=0, vidTimer=0, vidQueue=[], vidQueuePos=0;
+function vidLoadFrame(frameIndex){
+  var ptr=vidOffsets[frameIndex];
+  var cnt=vidU32(ptr); ptr+=4;
+  vidQueue=[];
+  for(var k=0;k<cnt;k++){
+    var index=vidU32(ptr);
+    var color=VID_BIN.charCodeAt(ptr+4);
+    ptr+=5;
+    vidQueue.push([index,color]);
+  }
+  vidQueuePos=0;
+}
+
+vidLoadFrame(0);
+tick=(ms)=>{
+  vidTimer+=ms;
+  if(vidQueuePos>=vidQueue.length&&vidTimer>=VID_FRAME_MS){
+    vidTimer%=VID_FRAME_MS;
+    vidFrame=(vidFrame+1)%VID_FRAME_COUNT;
+    vidLoadFrame(vidFrame);
+  }
+  var done=0;
+  while(vidQueuePos<vidQueue.length&&(VID_BUDGET===0||done<VID_BUDGET)){
+    var item=vidQueue[vidQueuePos], i=item[0], color=item[1];
+    var x=i%VID_W, y=Math.floor(i/VID_W);
+    api.setBlock(VID_X+x, VID_Y+VID_H-1-y, VID_Z, VID_BLOCKS[color]);
+    vidQueuePos++; done++;
+  }
+};
+`;
+}
+
+convert.addEventListener('click',async()=>{
+  if(!ready||!Number.isFinite(video.duration)){$('status').textContent='動画情報を読み込み中です。';return;}
+  const w=Math.max(1,Math.floor(Number($('width').value)));
+  const h=Math.max(1,Math.floor(Number($('height').value)));
+  const fps=Number($('fps').value);
+  if(!Number.isFinite(fps)||fps<=0){$('status').textContent='FPSは0より大きい数値を入力してください。';return;}
+
+  const secInput=Number($('seconds').value);
+  const duration=(!Number.isFinite(secInput)||secInput<=0)?video.duration:Math.min(video.duration,secInput);
+  const frameCount=Math.max(1,Math.floor(duration*fps));
+  const pixelCount=w*h;
+  const palette=getActivePalette();
+  const useDither=$('dither').checked;
+  const budget=Math.max(0,Math.floor(Number($('speed').value)||0));
+  const px=Math.floor(Number($('posX').value)||0);
+  const py=Math.floor(Number($('posY').value)||0);
+  const pz=Math.floor(Number($('posZ').value)||0);
+
+  convert.disabled=true;$('copy').disabled=true;$('download').disabled=true;output.value='';generated='';
+  $('progress').max=frameCount;$('progress').value=0;
+  const frames=[];
+
+  try{
+    canvas.width=w;canvas.height=h;
+    for(let f=0;f<frameCount;f++){
+      await seek(f/fps);
+      ctx.clearRect(0,0,w,h);
+      const scale=Math.min(w/video.videoWidth,h/video.videoHeight);
+      const dw=Math.max(1,Math.round(video.videoWidth*scale)),dh=Math.max(1,Math.round(video.videoHeight*scale));
+      const dx=Math.floor((w-dw)/2),dy=Math.floor((h-dh)/2);
+      ctx.fillStyle='black';ctx.fillRect(0,0,w,h);ctx.drawImage(video,dx,dy,dw,dh);
+
+      const d=ctx.getImageData(0,0,w,h).data;
+      const indices=new Uint8Array(pixelCount);
+
+      if(useDither){
+        const buf=new Float32Array(pixelCount*3);
+        for(let p=0,i=0;p<pixelCount;p++,i+=4){buf[p*3]=d[i];buf[p*3+1]=d[i+1];buf[p*3+2]=d[i+2];}
+        for(let y=0;y<h;y++){
+          for(let x=0;x<w;x++){
+            const p=y*w+x, q=p*3;
+            const r=Math.max(0,Math.min(255,buf[q]));
+            const g=Math.max(0,Math.min(255,buf[q+1]));
+            const b=Math.max(0,Math.min(255,buf[q+2]));
+            const idx=nearestColor(r,g,b,palette);
+            indices[p]=idx;
+            const c=palette[idx].rgb;
+            const er=r-c[0], eg=g-c[1], eb=b-c[2];
+            if(x+1<w){const n=(p+1)*3;buf[n]+=er*7/16;buf[n+1]+=eg*7/16;buf[n+2]+=eb*7/16;}
+            if(y+1<h){
+              if(x>0){const n=(p+w-1)*3;buf[n]+=er*3/16;buf[n+1]+=eg*3/16;buf[n+2]+=eb*3/16;}
+              {const n=(p+w)*3;buf[n]+=er*5/16;buf[n+1]+=eg*5/16;buf[n+2]+=eb*5/16;}
+              if(x+1<w){const n=(p+w+1)*3;buf[n]+=er*1/16;buf[n+1]+=eg*1/16;buf[n+2]+=eb*1/16;}
+            }
+          }
+        }
+      }else{
+        for(let i=0,p=0;i<d.length;i+=4,p++)indices[p]=nearestColor(d[i],d[i+1],d[i+2],palette);
+      }
+
+      frames.push(indices);
+      $('progress').value=f+1;
+
+      if(f===0||f%Math.max(1,Math.floor(fps/2))===0||f===frameCount-1){
+        const img=ctx.createImageData(w,h);
+        for(let p=0;p<pixelCount;p++){const c=palette[indices[p]].rgb,q=p*4;img.data[q]=c[0];img.data[q+1]=c[1];img.data[q+2]=c[2];img.data[q+3]=255;}
+        ctx.putImageData(img,0,0);
+        $('status').textContent=`変換中: ${f+1}/${frameCount} フレーム (${w}×${h} / ${palette.length}ブロック種)`;
+        await sleep();
+      }
+    }
+
+    $('status').textContent='32bit差分圧縮を実行中…';await sleep();
+    const data=makeDeltaData(frames,pixelCount);
+    generated=makePlayerCode(data,w,h,fps,frameCount,palette,budget,px,py,pz);
+    output.value=generated;
+    $('copy').disabled=false;$('download').disabled=false;
+    $('status').textContent=`生成完了！
+解像度: ${w}×${h} (${pixelCount.toLocaleString()}ブロック)
+再生: ${fps} FPS / ${frameCount}フレーム (約${duration.toFixed(2)}秒)
+使用ブロック種類: ${palette.length}種
+データサイズ: ${Math.round(generated.length/1024).toLocaleString()} KB`;
+  }catch(e){
+    $('status').textContent='変換エラー: '+(e.message||String(e));
+  }finally{
+    convert.disabled=false;
+  }
+});
+
+$('copy').addEventListener('click',async()=>{
+  output.focus();output.select();output.setSelectionRange(0,output.value.length);
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(output.value);$('status').textContent='World Codeをコピーしました！';return;}}catch(e){}
+  try{if(document.execCommand('copy')){$('status').textContent='World Codeをコピーしました！';return;}}catch(e){}
+  $('status').textContent='自動コピーできません。コード欄を長押ししてコピーしてください。';
+});
+
+$('download').addEventListener('click',()=>{
+  const blob=new Blob([generated],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='bloxd_unlimited_video_code.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);
+});
+})();
+</script>
+</body>
+</html>
