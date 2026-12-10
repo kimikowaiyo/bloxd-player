@@ -50,7 +50,7 @@ progress{width:100%;height:14px;margin:10px 0}textarea{width:100%;height:260px;b
 
 <h1>Bloxd Video / Image World Code Generator</h1>
 
-<p class="sub">動画・画像をBloxd.ioのWorld Codeに変換｜カラー・モノクロ・ディザリング・差分圧縮</p>
+<p class="sub">動画・画像をBloxd.ioのWorld Codeに変換｜RLE圧縮・フレーム差分・カラー・モノクロ</p>
 
 <section class="panel">
 
@@ -172,7 +172,7 @@ progress{width:100%;height:14px;margin:10px 0}textarea{width:100%;height:260px;b
 
 <div>処理フレーム<strong id="frameStat">0 / 0</strong></div><div>ブロック数<strong id="pixelStat">0</strong></div>
 
-<div>差分データ量<strong id="dataStat">0 KB</strong></div><div>状態<strong id="stateStat">待機中</strong></div>
+<div>圧縮データ量<strong id="dataStat">0 KB</strong></div><div>状態<strong id="stateStat">待機中</strong></div>
 
 </div>
 
@@ -264,7 +264,27 @@ $("imageFile").addEventListener("change",()=>{
 
 function seek(t){return new Promise((resolve,reject)=>{if(abortFlag)return reject(Error("中断されました。"));const target=Math.min(t,Math.max(0,video.duration-.01));if(video.readyState>=2&&Math.abs(video.currentTime-target)<.001)return resolve();let done=false;const clean=()=>{clearTimeout(timer);video.removeEventListener("seeked",ok);video.removeEventListener("error",bad);};const ok=()=>{if(done)return;done=true;clean();resolve();},bad=()=>{if(done)return;done=true;clean();reject(Error("動画フレームの取得に失敗しました。"));};video.addEventListener("seeked",ok);video.addEventListener("error",bad);const timer=setTimeout(()=>{if(!done){done=true;clean();reject(Error("フレーム取得がタイムアウトしました。"));}},12000);try{video.currentTime=target;}catch(e){done=true;clean();reject(e);}});}
 
-class DeltaWriter{constructor(){this.parts=[];this.buf=new Uint8Array(65536);this.ptr=0;this.prev=null;}byte(v){this.buf[this.ptr++]=v&255;if(this.ptr===this.buf.length){this.parts.push(this.buf);this.buf=new Uint8Array(65536);this.ptr=0;}}u32(v){this.byte(v);this.byte(v>>>8);this.byte(v>>>16);this.byte(v>>>24);}add(frame){let n=0;for(let i=0;i<frame.length;i++)if(!this.prev||frame[i]!==this.prev[i])n++;this.u32(n);for(let i=0;i<frame.length;i++)if(!this.prev||frame[i]!==this.prev[i]){this.u32(i);this.byte(frame[i]);}this.prev=frame;}async base64(){if(this.ptr)this.parts.push(this.buf.subarray(0,this.ptr));const blob=new Blob(this.parts);this.parts=[];return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result||""),i=s.indexOf(",");i<0?rej(Error("Base64変換失敗")):res(s.slice(i+1));};r.onerror=()=>rej(Error("Base64変換失敗"));r.readAsDataURL(blob);});}}
+class DeltaWriter{
+
+ constructor(){this.parts=[];this.buf=new Uint8Array(65536);this.ptr=0;this.prev=null;this.rawBytes=0;this.runCount=0;}
+
+ byte(v){this.buf[this.ptr++]=v&255;this.rawBytes++;if(this.ptr===this.buf.length){this.parts.push(this.buf);this.buf=new Uint8Array(65536);this.ptr=0;}}
+
+ varint(v){v=Math.max(0,Math.floor(v));while(v>=128){this.byte((v&127)|128);v=Math.floor(v/128);}this.byte(v);}
+
+ add(frame){
+
+  const runs=[];let i=0,cursor=0;
+
+  while(i<frame.length){if(this.prev&&frame[i]===this.prev[i]){i++;continue;}const color=frame[i],start=i;i++;while(i<frame.length&&frame[i]===color&&(!this.prev||frame[i]!==this.prev[i]))i++;runs.push([start-cursor,i-start,color]);cursor=i;}
+
+  this.varint(runs.length);for(const run of runs){this.varint(run[0]);this.varint(run[1]);this.byte(run[2]);}this.runCount+=runs.length;this.prev=frame.slice();
+
+ }
+
+ async base64(){if(this.ptr)this.parts.push(this.buf.subarray(0,this.ptr));const blob=new Blob(this.parts);this.parts=[];return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result||""),i=s.indexOf(",");i<0?rej(Error("Base64変換失敗")):res(s.slice(i+1));};r.onerror=()=>rej(Error("Base64変換失敗"));r.readAsDataURL(blob);});}
+
+}
 
 function nearest(r,g,b,p){let best=0,bd=Infinity;for(let i=0;i<p.length;i++){const c=p[i].rgb,rm=(r+c[0])*.5,dr=r-c[0],dg=g-c[1],db=b-c[2],d=(((512+rm)*dr*dr)>>8)+4*dg*dg+(((767-rm)*db*db)>>8);if(d<bd){bd=d;best=i;}}return best;}
 
@@ -278,7 +298,7 @@ function convertFrame(w,h,palette,mode,dither,cb,gb){const count=w*h,scale=Math.
 
 function renderPreview(a,p,w,h){const im=ctx.createImageData(w,h);for(let i=0;i<a.length;i++){const c=p[a[i]].rgb,q=i*4;im.data[q]=c[0];im.data[q+1]=c[1];im.data[q+2]=c[2];im.data[q+3]=255;}ctx.putImageData(im,0,0);}
 
-function makePlayerCode(b64,w,h,fps,frames,palette,limit,x,y,z,reverse,kind){const names=palette.map(p=>p.name);return `// Bloxd ${kind} player | ${w}x${h} | ${fps} FPS | ${frames} frames
+function makePlayerCode(b64,w,h,fps,frames,palette,limit,x,y,z,reverse,kind){const names=palette.map(p=>p.name);return `// Bloxd ${kind} player | ${w}x${h} | ${fps} FPS | ${frames} frames | RLE delta v2
 
 var VP_W=${w},VP_H=${h},VP_FPS=${fps},VP_FRAMES=${frames};
 
@@ -294,13 +314,19 @@ var VP_BIN="",VP_ACC=0,VP_BITS=0;
 
 for(var vp_i=0;vp_i<VP_B64.length;vp_i++){var vp_v=VP_ALPHA.indexOf(VP_B64.charAt(vp_i));if(vp_v<0)continue;VP_ACC=(VP_ACC<<6)|vp_v;VP_BITS+=6;if(VP_BITS>=8){VP_BITS-=8;VP_BIN+=String.fromCharCode((VP_ACC>>VP_BITS)&255);}}
 
-function vpU32(p){return (VP_BIN.charCodeAt(p)|(VP_BIN.charCodeAt(p+1)<<8)|(VP_BIN.charCodeAt(p+2)<<16)|(VP_BIN.charCodeAt(p+3)<<24))>>>0;}
+function vpRead(p){var v=0,m=1,b;do{b=VP_BIN.charCodeAt(p++);v+=(b&127)*m;m*=128;}while(b&128);return [v,p];}
 
-var VP_OFF=[],VP_PTR=0;for(var vp_f=0;vp_f<VP_FRAMES;vp_f++){VP_OFF.push(VP_PTR);VP_PTR+=4+vpU32(VP_PTR)*5;}
+var VP_OFF=[],VP_PTR=0;
 
-var VP_FRAME=0,VP_TIME=0,VP_POS=0,VP_COUNT=vpU32(0),VP_DATA=4,VP_STATIC=${kind==="image"};
+for(var vp_f=0;vp_f<VP_FRAMES;vp_f++){VP_OFF.push(VP_PTR);var vp_n=vpRead(VP_PTR);VP_PTR=vp_n[1];for(var vp_r=0;vp_r<vp_n[0];vp_r++){var vp_a=vpRead(VP_PTR);var vp_b=vpRead(vp_a[1]);VP_PTR=vp_b[1]+1;}}
 
-tick=(ms)=>{if(!Number.isFinite(ms)||ms<0)ms=0;VP_TIME+=ms;if(!VP_STATIC&&VP_POS>=VP_COUNT&&VP_TIME>=1000/VP_FPS){VP_TIME%=1000/VP_FPS;VP_FRAME=(VP_FRAME+1)%VP_FRAMES;VP_DATA=VP_OFF[VP_FRAME]+4;VP_COUNT=vpU32(VP_OFF[VP_FRAME]);VP_POS=0;}var done=0;while(VP_POS<VP_COUNT&&(VP_LIMIT===0||done<VP_LIMIT)){var p=VP_DATA+VP_POS*5,index=vpU32(p),color=VP_BIN.charCodeAt(p+4),bx=index%VP_W,by=Math.floor(index/VP_W),wx=VP_REVERSE_X?VP_W-1-bx:bx,block=VP_BLOCKS[color];if(typeof block!=="string")throw new Error("Invalid palette index: "+color);api.setBlock(VP_X+wx,VP_Y+VP_H-1-by,VP_Z,block);VP_POS++;done++;}};
+var VP_FRAME=0,VP_TIME=0,VP_DATA=0,VP_RECLEFT=0,VP_CURSOR=0,VP_RUNLEFT=0,VP_RUNCOLOR=0,VP_STATIC=${kind==="image"};
+
+function vpLoadFrame(f){VP_FRAME=f;var q=vpRead(VP_OFF[f]);VP_RECLEFT=q[0];VP_DATA=q[1];VP_CURSOR=0;VP_RUNLEFT=0;}
+
+vpLoadFrame(0);
+
+tick=(ms)=>{if(!Number.isFinite(ms)||ms<0)ms=0;VP_TIME+=ms;if(!VP_STATIC&&VP_RECLEFT===0&&VP_RUNLEFT===0&&VP_TIME>=1000/VP_FPS){VP_TIME%=1000/VP_FPS;vpLoadFrame((VP_FRAME+1)%VP_FRAMES);}var done=0;while((VP_RECLEFT>0||VP_RUNLEFT>0)&&(VP_LIMIT===0||done<VP_LIMIT)){if(VP_RUNLEFT===0){var a=vpRead(VP_DATA);var b=vpRead(a[1]);VP_CURSOR+=a[0];VP_RUNLEFT=b[0];VP_RUNCOLOR=VP_BIN.charCodeAt(b[1]);VP_DATA=b[1]+1;VP_RECLEFT--;}while(VP_RUNLEFT>0&&(VP_LIMIT===0||done<VP_LIMIT)){var idx=VP_CURSOR++,bx=idx%VP_W,by=Math.floor(idx/VP_W),wx=VP_REVERSE_X?VP_W-1-bx:bx,block=VP_BLOCKS[VP_RUNCOLOR];if(typeof block!=="string")throw new Error("Invalid palette index: "+VP_RUNCOLOR);api.setBlock(VP_X+wx,VP_Y+VP_H-1-by,VP_Z,block);VP_RUNLEFT--;done++;}}};
 
 `;}
 
@@ -318,7 +344,7 @@ $("convert").addEventListener("click",async()=>{if(converting||!ready)return;let
 
  for(let f=0;f<frames;f++){if(abortFlag)throw Error("変換が中断されました。");if(sourceType==="video")await seek(f/s.fps);const indices=convertFrame(s.w,s.h,palette,mode,dither,cb,gb);writer.add(indices);last=indices;if(f===0||f%Math.max(1,Math.floor(s.fps/2))===0||f===frames-1){renderPreview(indices,palette,s.w,s.h);$("progress").value=f+1;$("frameStat").textContent=(f+1)+" / "+frames;status("フレーム変換中: "+(f+1)+"/"+frames+"\\n解像度: "+s.w+"×"+s.h);await sleep();}}
 
- cb=gb=null;if(abortFlag)throw Error("変換が中断されました。");state("圧縮中");status("差分データをBase64に変換中…");await sleep();const b64=await writer.base64();if(abortFlag)throw Error("変換が中断されました。");$("dataStat").textContent=formatBytes(b64.length*.75);state("コード生成中");generated=makePlayerCode(b64,s.w,s.h,s.fps,frames,palette,s.limit,...s.coords,$("reverseX").checked,sourceType);output.value=generated;$("copy").disabled=$("download").disabled=false;$("progress").value=frames;status("生成完了！\\n種類: "+(sourceType==="image"?"画像":"動画")+"\\n解像度: "+s.w+"×"+s.h+"（"+s.pixels.toLocaleString()+"ブロック）\\nフレーム: "+frames+" / "+(sourceType==="image"?"静止画":s.fps+" FPS")+"\\nパレット: "+palette.length+"種類\\n差分データ: "+formatBytes(b64.length*.75)+"\\nコードサイズ: "+formatBytes(new Blob([generated]).size));state("生成完了");
+ cb=gb=null;if(abortFlag)throw Error("変換が中断されました。");state("圧縮中");status("差分データをBase64に変換中…");await sleep();const b64=await writer.base64();if(abortFlag)throw Error("変換が中断されました。");$("dataStat").textContent=formatBytes(b64.length*.75);state("コード生成中");generated=makePlayerCode(b64,s.w,s.h,s.fps,frames,palette,s.limit,...s.coords,$("reverseX").checked,sourceType);output.value=generated;$("copy").disabled=$("download").disabled=false;$("progress").value=frames;const codeBytes=new Blob([generated]).size,limitBytes=190*1024;status(["生成完了！","種類: "+(sourceType==="image"?"画像":"動画"),"解像度: "+s.w+"×"+s.h+"（"+s.pixels.toLocaleString()+"ブロック）","フレーム: "+frames+" / "+(sourceType==="image"?"静止画":s.fps+" FPS"),"圧縮方式: 連続色RLE + フレーム差分 + 可変長整数","差分データ: "+formatBytes(b64.length*.75),"コードサイズ: "+formatBytes(codeBytes)+" / 190 KB目標（200 KB上限）",codeBytes<=limitBytes?"200KB上限内です（190KB目標内）。":"警告：190KB目標を超えています。200KB上限に近い可能性があります。解像度・FPS・秒数を下げてください。"].join("\n"));state(codeBytes<=limitBytes?"生成完了":"200KB超過");
 
  }catch(e){generated="";output.value="";$("copy").disabled=$("download").disabled=true;status("エラー: "+(e.message||String(e)));state(abortFlag?"中断":"エラー");}
 
