@@ -6,45 +6,65 @@
 
 <meta charset="utf-8">
 
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport"
 
-<title>Bloxd World Code Video Generator</title>
+content="width=device-width,initial-scale=1">
+
+<title>Bloxd Video Generator V3</title>
 
 <style>
 
-:root{color-scheme:dark}
+:root{
 
-*{box-sizing:border-box}
+ color-scheme:dark;
+
+}
+
+*{
+
+ box-sizing:border-box;
+
+}
 
 body{
 
  margin:0;
 
+ padding:16px;
+
  background:#10141c;
 
  color:#eef3fb;
 
- font:15px system-ui,sans-serif;
-
- padding:18px
+ font-family:system-ui,sans-serif;
 
 }
 
-main{max-width:850px;margin:auto}
+main{
 
-h1{font-size:22px}
+ max-width:900px;
+
+ margin:auto;
+
+}
 
 section{
 
  background:#1b2330;
 
- border:1px solid #344155;
+ border:1px solid #354155;
 
  border-radius:12px;
 
  padding:16px;
 
- margin:14px 0
+ margin:14px 0;
+
+}
+
+h1{
+
+ font-size:23px;
 
 }
 
@@ -52,27 +72,27 @@ label{
 
  display:block;
 
- margin:12px 0 5px;
+ margin:10px 0 5px;
 
- color:#cbd5e1
+ color:#cbd5e1;
 
 }
 
 input,select,button,textarea{
 
- font:inherit;
+ width:100%;
+
+ padding:10px;
 
  border-radius:8px;
 
  border:1px solid #46556b;
 
- padding:10px;
+ background:#101722;
 
- background:#0e1520;
+ color:white;
 
- color:#fff;
-
- width:100%
+ font:inherit;
 
 }
 
@@ -80,19 +100,21 @@ button{
 
  background:#2563eb;
 
- border:0;
+ border:none;
 
- font-weight:700;
+ font-weight:bold;
 
- margin-top:14px;
+ margin-top:12px;
 
- cursor:pointer
+ cursor:pointer;
 
 }
 
-button:disabled{opacity:.5}
+button:disabled{
 
-small,.muted{color:#aab7c8}
+ opacity:.5;
+
+}
 
 .grid{
 
@@ -100,35 +122,69 @@ small,.muted{color:#aab7c8}
 
  grid-template-columns:repeat(2,minmax(0,1fr));
 
- gap:12px
+ gap:12px;
 
 }
-
-.grid>div{min-width:0}
 
 textarea{
 
- min-height:220px;
+ min-height:260px;
 
- resize:vertical;
-
- font:12px ui-monospace,monospace;
+ font:12px monospace;
 
  white-space:pre;
 
- overflow:auto
+}
+
+progress{
+
+ width:100%;
+
+ height:16px;
 
 }
 
-progress{width:100%;height:14px}
+#status,#stats{
 
-#status{white-space:pre-wrap;line-height:1.6}
+ white-space:pre-wrap;
 
-.warning{color:#ffd38a}
+ line-height:1.7;
 
-@media(max-width:560px){
+}
 
- .grid{grid-template-columns:1fr}
+.good{
+
+ color:#65df98;
+
+}
+
+.bad{
+
+ color:#ff7777;
+
+}
+
+small{
+
+ color:#aab7c8;
+
+}
+
+canvas{
+
+ max-width:100%;
+
+ image-rendering:pixelated;
+
+}
+
+@media(max-width:500px){
+
+ .grid{
+
+  grid-template-columns:1fr;
+
+ }
 
 }
 
@@ -140,35 +196,55 @@ progress{width:100%;height:14px}
 
 <main>
 
-<h1>Bloxd 動画・画像 → ワールドコード生成</h1>
+<h1>Bloxd Video Generator V3</h1>
 
-<p class="muted">
+<p>
 
-カラー・白黒1bit高圧縮対応
+カラー・白黒1bit圧縮対応
 
 </p>
 
 <section>
 
-<label>動画または画像</label>
+<label>動画・画像を選択</label>
 
-<input id="file" type="file" accept="video/*,image/*">
+<input id="file" type="file"
+
+accept="video/*,image/*">
 
 <div class="grid">
 
 <div>
 
-<label>横幅（ブロック）</label>
+<label>横幅</label>
 
-<input id="w" type="number" min="4" max="512" value="32">
+<input id="w" type="number"
+
+min="4" max="512" value="32">
 
 </div>
 
 <div>
 
-<label>高さ（ブロック）</label>
+<label>高さ</label>
 
-<input id="h" type="number" min="4" max="288" value="18">
+<input id="h" type="number"
+
+min="4" max="288" value="18">
+
+</div>
+
+<div>
+
+<label>縦横比を自動調整</label>
+
+<select id="ratio">
+
+<option value="1" selected>あり</option>
+
+<option value="0">なし</option>
+
+</select>
 
 </div>
 
@@ -177,6 +253,8 @@ progress{width:100%;height:14px}
 <label>FPS</label>
 
 <select id="fps">
+
+<option>1</option>
 
 <option>5</option>
 
@@ -196,9 +274,13 @@ progress{width:100%;height:14px}
 
 <div>
 
-<label>動画の長さ（秒・0なら全体）</label>
+<label>動画の長さ（秒）</label>
 
-<input id="seconds" type="number" min="0" value="10">
+<input id="seconds" type="number"
+
+min="0" value="10">
+
+<small>0で動画全体</small>
 
 </div>
 
@@ -206,11 +288,11 @@ progress{width:100%;height:14px}
 
 <label>映像モード</label>
 
-<select id="mono">
+<select id="mode">
 
-<option value="color">カラー</option>
+<option value="color">カラー16色</option>
 
-<option value="bw">白黒 1bit 高圧縮</option>
+<option value="bw">白黒1bit</option>
 
 </select>
 
@@ -218,21 +300,23 @@ progress{width:100%;height:14px}
 
 <div>
 
-<label>白黒の境界（0～255）</label>
+<label>白黒の境界</label>
 
-<input id="threshold" type="number" min="0" max="255" value="128">
+<input id="threshold" type="number"
+
+min="0" max="255" value="128">
 
 </div>
 
 <div>
 
-<label>白黒ディザリング</label>
+<label>ディザリング</label>
 
 <select id="dither">
 
 <option value="0">なし</option>
 
-<option value="1">あり（誤差拡散）</option>
+<option value="1">あり</option>
 
 </select>
 
@@ -240,15 +324,15 @@ progress{width:100%;height:14px}
 
 <div>
 
-<label>画質・圧縮</label>
+<label>配置方向</label>
 
-<select id="quality">
+<select id="direction">
 
-<option value="auto" selected>自動</option>
+<option value="xy">X・Y方向（壁）</option>
 
-<option value="light">軽めの圧縮</option>
+<option value="zy">Z・Y方向（壁）</option>
 
-<option value="strong">強力な圧縮</option>
+<option value="xz">X・Z方向（床）</option>
 
 </select>
 
@@ -256,35 +340,97 @@ progress{width:100%;height:14px}
 
 <div>
 
-<label>配置開始位置 X / Y / Z</label>
+<label>左右反転</label>
 
-<div class="grid">
+<select id="reverse">
+
+<option value="0">なし</option>
+
+<option value="1">あり</option>
+
+</select>
+
+</div>
+
+<div>
+
+<label>開始X座標</label>
 
 <input id="x" type="number" value="0">
 
+</div>
+
+<div>
+
+<label>開始Y座標</label>
+
 <input id="y" type="number" value="10">
+
+</div>
+
+<div>
+
+<label>開始Z座標</label>
 
 <input id="z" type="number" value="0">
 
 </div>
 
+<div>
+
+<label>1tickの最大設置数</label>
+
+<input id="speed" type="number"
+
+min="1" max="2000" value="180">
+
+</div>
+
+<div>
+
+<label>World Code文字数上限</label>
+
+<input id="limit" type="number"
+
+min="1000" value="510000">
+
+<small>実際の上限に合わせて変更</small>
+
 </div>
 
 </div>
 
-<p class="muted">
+<button id="make">
 
-白黒モードでは1ピクセルを1bitで保存します。
+ワールドコードを生成
 
-カラーでは色番号を圧縮して保存します。
+</button>
 
-</p>
+<progress id="progress"
 
-<button id="make">ワールドコードを生成</button>
+value="0" max="100"></progress>
 
-<progress id="progress" value="0" max="100"></progress>
+<div id="status">
 
-<div id="status">ファイルを選択してください。</div>
+ファイルを選択してください。
+
+</div>
+
+</section>
+
+<section>
+
+<h2>文字数情報</h2>
+
+<div id="stats">
+
+まだ生成されていません。
+
+</div>
+
+<progress id="usage"
+
+value="0" max="100"></progress>
 
 </section>
 
@@ -294,23 +440,19 @@ progress{width:100%;height:14px}
 
 <textarea id="out"
 
-placeholder="ここにワールドコードが表示されます。"
-
 spellcheck="false"></textarea>
 
-<button id="copy">コードをコピー</button>
+<button id="copy">
 
-</section>
+コードをコピー
 
-<section class="warning">
+</button>
 
-<b>注意：</b>
+<button id="save">
 
-Bloxdのワールドコード環境で
+コードをTXTで保存
 
-api.setBlock() と tick() が使えることを前提としています。
-
-まず小さな解像度で動作を確認してください。
+</button>
 
 </section>
 
@@ -358,127 +500,131 @@ const palette=[
 
 let busy=false;
 
-function nearest(r,g,b,n){
+let mediaRatio=16/9;
 
- let best=0,bd=1e20;
+function status(s,p){
 
- for(let i=0;i<n;i++){
+ $("status").textContent=s;
 
-  let p=palette[i];
-
-  let d=(r-p[1])**2+
-
-        (g-p[2])**2+
-
-        (b-p[3])**2;
-
-  if(d<bd){
-
-   bd=d;
-
-   best=i;
-
-  }
-
- }
-
- return best;
+ if(p!==undefined)$("progress").value=p;
 
 }
 
-function bytesToB64(bytes){
+function clamp(v,a,b){
 
- let s="";
+ return Math.max(a,Math.min(b,v));
 
- const step=0x8000;
+}
 
- for(let i=0;i<bytes.length;i+=step){
+function updateRatio(){
 
-  s+=String.fromCharCode(
+ if($("ratio").value==="1"){
 
-   ...bytes.subarray(i,i+step)
+  $("h").value=clamp(
+
+   Math.round(Number($("w").value)/mediaRatio),
+
+   4,288
 
   );
 
  }
 
- return btoa(s);
-
 }
 
-function setStatus(s,p){
+$("w").addEventListener("input",updateRatio);
 
- $("status").textContent=s;
+$("h").addEventListener("input",()=>{
 
- if(p!==undefined){
+ if($("ratio").value==="1"){
 
-  $("progress").value=p;
+  $("w").value=clamp(
+
+   Math.round(Number($("h").value)*mediaRatio),
+
+   4,512
+
+  );
 
  }
 
-}
+});
+
+$("ratio").onchange=updateRatio;
 
 function loadMedia(file){
 
  return new Promise((resolve,reject)=>{
 
-  let url=URL.createObjectURL(file);
+  const url=URL.createObjectURL(file);
 
   if(file.type.startsWith("image/")){
 
-   let im=new Image();
+   const img=new Image();
 
-   im.onload=()=>resolve({
+   img.onload=()=>resolve({
 
-    kind:"image",
-
-    el:im,
+    el:img,
 
     url,
+
+    image:true,
+
+    width:img.naturalWidth,
+
+    height:img.naturalHeight,
 
     duration:0
 
    });
 
-   im.onerror=()=>reject(
+   img.onerror=()=>{
 
-    new Error("画像を読み込めませんでした")
+    URL.revokeObjectURL(url);
 
-   );
+    reject(Error("画像を読み込めません"));
 
-   im.src=url;
+   };
+
+   img.src=url;
 
   }else{
 
-   let v=document.createElement("video");
+   const video=document.createElement("video");
 
-   v.muted=true;
+   video.muted=true;
 
-   v.playsInline=true;
+   video.playsInline=true;
 
-   v.preload="auto";
+   video.preload="auto";
 
-   v.onloadedmetadata=()=>resolve({
+   video.onloadedmetadata=()=>resolve({
 
-    kind:"video",
-
-    el:v,
+    el:video,
 
     url,
 
-    duration:v.duration
+    image:false,
+
+    width:video.videoWidth,
+
+    height:video.videoHeight,
+
+    duration:video.duration
 
    });
 
-   v.onerror=()=>reject(
+   video.onerror=()=>{
 
-    new Error("動画を読み込めませんでした")
+    URL.revokeObjectURL(url);
 
-   );
+    reject(Error("動画を読み込めません"));
 
-   v.src=url;
+   };
 
-   v.load();
+   video.src=url;
+
+   video.load();
 
   }
 
@@ -486,21 +632,55 @@ function loadMedia(file){
 
 }
 
+$("file").onchange=async()=>{
+
+ const file=$("file").files[0];
+
+ if(!file)return;
+
+ let m;
+
+ try{
+
+  m=await loadMedia(file);
+
+  if(m.width&&m.height){
+
+   mediaRatio=m.width/m.height;
+
+   updateRatio();
+
+  }
+
+  status(
+
+   "読み込み完了\n"+
+
+   m.width+" × "+m.height
+
+  );
+
+ }catch(e){
+
+  status(e.message);
+
+ }finally{
+
+  if(m)URL.revokeObjectURL(m.url);
+
+ }
+
+};
+
 function seek(video,t){
 
  return new Promise((resolve,reject)=>{
 
-  const target=Math.min(
+  t=Math.min(t,Math.max(0,video.duration-.001));
 
-   t,
+  if(Math.abs(video.currentTime-t)<.0001
 
-   Math.max(0,video.duration-.001)
-
-  );
-
-  if(Math.abs(video.currentTime-target)<.0001
-
-     && video.readyState>=2){
+    &&video.readyState>=2){
 
    resolve();
 
@@ -526,53 +706,213 @@ function seek(video,t){
 
    video.removeEventListener("seeked",done);
 
-   reject(new Error("動画の読み込みがタイムアウトしました"));
+   reject(Error("動画の読み込みがタイムアウトしました"));
 
-  },12000);
+  },15000);
 
-  video.currentTime=target;
+  video.currentTime=t;
 
  });
 
 }
 
-function compressFrame(indices){
+function nearest(r,g,b){
 
- let out=[];
+ let best=0;
 
- for(let i=0;i<indices.length;){
+ let dist=Infinity;
 
-  let v=indices[i],run=1;
+ for(let i=0;i<palette.length;i++){
 
-  while(
+  const p=palette[i];
 
-   i+run<indices.length &&
+  const d=
 
-   indices[i+run]===v &&
+   (r-p[1])**2+
 
-   run<65535
+   (g-p[2])**2+
 
-  ){
+   (b-p[3])**2;
 
-   run++;
+  if(d<dist){
+
+   dist=d;
+
+   best=i;
 
   }
 
-  out.push(
+ }
 
-   run&255,
+ return best;
 
-   (run>>8)&255,
+}
 
-   v
+function toBase64(bytes){
+
+ let str="";
+
+ for(let i=0;i<bytes.length;i+=8192){
+
+  str+=String.fromCharCode(
+
+   ...bytes.subarray(i,i+8192)
 
   );
 
-  i+=run;
+ }
+
+ return btoa(str);
+
+}
+
+function packFrame(rgba,w,h,bw,threshold,dither){
+
+ const count=w*h;
+
+ const bits=bw?1:4;
+
+ const perByte=8/bits;
+
+ const packed=new Uint8Array(
+
+  Math.ceil(count/perByte)
+
+ );
+
+ if(bw){
+
+  const lum=new Float32Array(count);
+
+  for(let i=0,j=0;i<count;i++,j+=4){
+
+   lum[i]=
+
+    .2126*rgba[j]+
+
+    .7152*rgba[j+1]+
+
+    .0722*rgba[j+2];
+
+  }
+
+  for(let i=0;i<count;i++){
+
+   const old=lum[i];
+
+   const value=old>=threshold?1:0;
+
+   if(value){
+
+    packed[i>>3]|=1<<(i&7);
+
+   }
+
+   if(dither){
+
+    const e=old-value*255;
+
+    const x=i%w;
+
+    if(x+1<w)
+
+     lum[i+1]+=e*7/16;
+
+    if(i+w<count){
+
+     if(x>0)
+
+      lum[i+w-1]+=e*3/16;
+
+     lum[i+w]+=e*5/16;
+
+     if(x+1<w)
+
+      lum[i+w+1]+=e/16;
+
+    }
+
+   }
+
+  }
+
+ }else{
+
+  for(let i=0,j=0;i<count;i++,j+=4){
+
+   const c=nearest(
+
+    rgba[j],
+
+    rgba[j+1],
+
+    rgba[j+2]
+
+   );
+
+   packed[i>>1]|=c<<((i&1)*4);
+
+  }
 
  }
 
- return out;
+ return packed;
+
+}
+
+function updateStats(code,pixels,frames,bw){
+
+ const limit=Math.max(
+
+  1000,Number($("limit").value)||510000
+
+ );
+
+ const used=code.length;
+
+ const remaining=limit-used;
+
+ const percent=used/limit*100;
+
+ $("usage").value=Math.min(100,percent);
+
+ $("stats").className=remaining>=0?"good":"bad";
+
+ $("stats").textContent=
+
+  "コード文字数："+
+
+  used.toLocaleString()+" 文字\n"+
+
+  "設定上限："+
+
+  limit.toLocaleString()+" 文字\n"+
+
+  "残り文字数："+
+
+  remaining.toLocaleString()+" 文字\n"+
+
+  "使用率："+
+
+  percent.toFixed(2)+"%\n\n"+
+
+  "ブロック数："+
+
+  pixels.toLocaleString()+" 個\n"+
+
+  "フレーム数："+
+
+  frames.toLocaleString()+"\n"+
+
+  "モード："+
+
+  (bw?"白黒1bit":"カラー4bit")+"\n\n"+
+
+  (remaining>=0?
+
+   "上限以内です。":
+
+   "上限を超えています。");
 
 }
 
@@ -580,11 +920,11 @@ async function generate(){
 
  if(busy)return;
 
- let file=$("file").files[0];
+ const file=$("file").files[0];
 
  if(!file){
 
-  setStatus("先に動画または画像を選択してください。");
+  status("先にファイルを選択してください。");
 
   return;
 
@@ -602,73 +942,87 @@ async function generate(){
 
  try{
 
-  const w=Math.max(4,Math.min(512,
+  media=await loadMedia(file);
 
-   Math.floor(Number($("w").value)||32)));
+  const w=clamp(
 
-  const h=Math.max(4,Math.min(288,
+   Math.floor(Number($("w").value)||32),
 
-   Math.floor(Number($("h").value)||18)));
+   4,512
+
+  );
+
+  const h=clamp(
+
+   Math.floor(Number($("h").value)||18),
+
+   4,288
+
+  );
 
   const fps=Number($("fps").value)||15;
 
-  media=await loadMedia(file);
+  const bw=$("mode").value==="bw";
 
-  let duration=media.kind==="image"?0:
+  const threshold=clamp(
 
-   (Number($("seconds").value)>0?
+   Number($("threshold").value),0,255
 
-    Math.min(Number($("seconds").value),media.duration):
+  );
 
-    media.duration);
+  const dither=$("dither").value==="1";
+
+  const seconds=Number($("seconds").value);
+
+  const duration=media.image?0:
+
+   seconds>0?
+
+   Math.min(seconds,media.duration):
+
+   media.duration;
 
   if(!Number.isFinite(duration)){
 
-   throw new Error("動画の長さを取得できませんでした");
+   throw Error("動画の長さを取得できません");
 
   }
 
-  let frames=media.kind==="image"?1:
+  const frames=media.image?1:
 
    Math.max(1,Math.ceil(duration*fps));
 
   if(frames>1800){
 
-   throw new Error(
-
-    "フレーム数が多すぎます。最大1800フレームです。"
-
-   );
+   throw Error("最大1800フレームです");
 
   }
 
-  let pixels=w*h;
+  const pixels=w*h;
 
-  let mode=$("quality").value;
+  const stride=Math.ceil(
 
-  let colors=mode==="light"?16:
+   pixels/(bw?8:2)
 
-   mode==="strong"?6:
+  );
 
-   (pixels>=1800?6:pixels>=900?8:16);
+  const total=stride*frames;
 
-  const bw=$("mono").value==="bw";
+  if(total>100000000){
 
-  const threshold=Math.max(0,Math.min(255,
+   throw Error("データ量が大きすぎます");
 
-   Number($("threshold").value)));
+  }
 
-  const dither=$("dither").value==="1";
+  const bytes=new Uint8Array(total);
 
-  let data=[];
-
-  let canvas=document.createElement("canvas");
+  const canvas=document.createElement("canvas");
 
   canvas.width=w;
 
   canvas.height=h;
 
-  let ctx=canvas.getContext("2d",{
+  const ctx=canvas.getContext("2d",{
 
    willReadFrequently:true
 
@@ -676,115 +1030,37 @@ async function generate(){
 
   for(let f=0;f<frames;f++){
 
-   if(media.kind==="video"){
+   if(!media.image){
 
     await seek(media.el,f/fps);
 
    }
 
+   ctx.fillStyle="black";
+
+   ctx.fillRect(0,0,w,h);
+
    ctx.drawImage(media.el,0,0,w,h);
 
-   let rgba=ctx.getImageData(0,0,w,h).data;
+   const rgba=ctx.getImageData(
 
-   let idx=new Uint8Array(pixels);
+    0,0,w,h
 
-   if(bw){
+   ).data;
 
-    let lum=new Float32Array(pixels);
+   const packed=packFrame(
 
-    for(let p=0,j=0;p<pixels;p++,j+=4){
+    rgba,w,h,bw,threshold,dither
 
-     lum[p]=
+   );
 
-      0.2126*rgba[j]+
+   bytes.set(packed,f*stride);
 
-      0.7152*rgba[j+1]+
+   status(
 
-      0.0722*rgba[j+2];
+    "変換中… "+(f+1)+"/"+frames,
 
-    }
-
-    const bits=new Uint8Array(
-
-     Math.ceil(pixels/8)
-
-    );
-
-    for(let p=0;p<pixels;p++){
-
-     let old=lum[p];
-
-     let v=old>=threshold?1:0;
-
-     if(v){
-
-      bits[p>>3]|=1<<(p&7);
-
-     }
-
-     if(dither){
-
-      let e=old-v*255;
-
-      let x=p%w;
-
-      if(x+1<w){
-
-       lum[p+1]+=e*7/16;
-
-      }
-
-      if(p+w<pixels){
-
-       if(x>0){
-
-        lum[p+w-1]+=e*3/16;
-
-       }
-
-       lum[p+w]+=e*5/16;
-
-       if(x+1<w){
-
-        lum[p+w+1]+=e/16;
-
-       }
-
-      }
-
-     }
-
-    }
-
-    data.push(bits);
-
-   }else{
-
-    for(let p=0,j=0;p<pixels;p++,j+=4){
-
-     idx[p]=nearest(
-
-      rgba[j],
-
-      rgba[j+1],
-
-      rgba[j+2],
-
-      colors
-
-     );
-
-    }
-
-    data.push(compressFrame(idx));
-
-   }
-
-   setStatus(
-
-    `画像を圧縮中… ${f+1}/${frames} フレーム`,
-
-    Math.round((f+1)/frames*65)
+    (f+1)/frames*90
 
    );
 
@@ -792,225 +1068,227 @@ async function generate(){
 
   }
 
-  let packed=[];
+  const b64=toBase64(bytes);
 
-  for(let f=0;f<data.length;f++){
+  const chunks=b64.match(/.{1,3000}/g)||[];
 
-   let len=data[f].length;
+  const names=palette.map(p=>p[0]);
 
-   packed.push(
+  const x=Math.floor(Number($("x").value)||0);
 
-    len&255,
+  const y=Math.floor(Number($("y").value)||0);
 
-    (len>>8)&255,
+  const z=Math.floor(Number($("z").value)||0);
 
-    (len>>16)&255,
+  const speed=clamp(
 
-    (len>>24)&255
+   Math.floor(Number($("speed").value)||180),
 
-   );
-
-   for(const b of data[f]){
-
-    packed.push(b);
-
-   }
-
-  }
-
-  const b64=bytesToB64(
-
-   new Uint8Array(packed)
+   1,2000
 
   );
 
-  const names=palette
+  const dir=$("direction").value;
 
-   .slice(0,bw?2:colors)
+  const rev=$("reverse").value==="1"?1:0;
 
-   .map(p=>p[0]);
+  const code=`// BLOXD VIDEO V3
 
-  const x=Number($("x").value)||0;
+// No Uint8Array / No atob
 
-  const y=Number($("y").value)||0;
+const W=${w};
 
-  const z=Number($("z").value)||0;
+const H=${h};
 
-  const chunks=b64.match(/.{1,3000}/g)||[""];
+const FPS=${fps};
 
-  const code=`// BLOXD VIDEO WORLD CODE
+const FRAMES=${frames};
 
-const VW=${w},VH=${h},VF=${fps},VN=${frames};
+const X=${x};
 
-const VX=${x},VY=${y},VZ=${z};
+const Y=${y};
 
-const VP=${JSON.stringify(names)};
+const Z=${z};
 
-const VB=${bw?1:0};
+const BW=${bw?1:0};
 
-const VD=${JSON.stringify(chunks)};
+const DIR="${dir}";
 
-let _s=VD.join("");
+const REV=${rev};
 
-let _raw=atob(_s);
+const SPEED=${speed};
 
-let _buf=new Uint8Array(_raw.length);
+const PAL=${JSON.stringify(names)};
 
-for(let _i=0;_i<_raw.length;_i++){
+const DATA=${JSON.stringify(chunks)};
 
- _buf[_i]=_raw.charCodeAt(_i);
+const STRIDE=${stride};
+
+const ALPHABET=
+
+"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+let bytes=[];
+
+let acc=0;
+
+let bits=0;
+
+for(let k=0;k<DATA.length;k++){
+
+ let part=DATA[k];
+
+ for(let j=0;j<part.length;j++){
+
+  let c=part.charAt(j);
+
+  if(c==="=")break;
+
+  let v=ALPHABET.indexOf(c);
+
+  if(v<0)continue;
+
+  acc=(acc<<6)|v;
+
+  bits+=6;
+
+  if(bits>=8){
+
+   bits-=8;
+
+   bytes.push((acc>>bits)&255);
+
+   acc=acc&((1<<bits)-1);
+
+  }
+
+ }
 
 }
 
-let _bitStart=0;
+let frame=0;
 
-let _pos=0;
+let pixel=0;
 
-let _frame=0;
+let nextTime=0;
 
-let _runs=[];
+let previous=[];
 
-let _ri=0;
+let first=true;
 
-let _left=0;
+function getColor(f,p){
 
-let _color=0;
+ let offset=f*STRIDE;
 
-let _pixel=0;
+ if(BW){
 
-function _nextFrame(){
+  return (
 
- if(_frame>=VN){
+   bytes[offset+(p>>3)]>>(p&7)
 
-  _frame=0;
+  )&1;
 
-  _pos=0;
+ }else{
 
- }
+  return (
 
- if(_pos+4>_buf.length)return false;
+   bytes[offset+(p>>1)]>>
 
- let _len=(
+   ((p&1)*4)
 
-  _buf[_pos]|
-
-  (_buf[_pos+1]<<8)|
-
-  (_buf[_pos+2]<<16)|
-
-  (_buf[_pos+3]<<24)
-
- )>>>0;
-
- _pos+=4;
-
- let _end=_pos+_len;
-
- _runs=[];
-
- if(VB){
-
-  _bitStart=_pos;
-
-  _pos=_end;
-
-  _pixel=0;
-
-  _frame++;
-
-  return true;
+  )&15;
 
  }
-
- while(_pos+2<_end){
-
-  let _n=_buf[_pos]|(_buf[_pos+1]<<8);
-
-  let _c=_buf[_pos+2];
-
-  _pos+=3;
-
-  _runs.push([_n,_c]);
-
- }
-
- _ri=0;
-
- _left=_runs.length?_runs[0][0]:0;
-
- _color=_runs.length?_runs[0][1]:0;
-
- _pixel=0;
-
- _frame++;
-
- return true;
 
 }
 
-_nextFrame();
+function place(p,c){
 
-let _nextAt=0;
+ let px=p%W;
+
+ let py=Math.floor(p/W);
+
+ if(REV)px=W-1-px;
+
+ let a=X;
+
+ let b=Y;
+
+ let d=Z;
+
+ if(DIR==="xy"){
+
+  a=X+px;
+
+  b=Y+H-1-py;
+
+ }else if(DIR==="zy"){
+
+  d=Z+px;
+
+  b=Y+H-1-py;
+
+ }else{
+
+  a=X+px;
+
+  d=Z+py;
+
+ }
+
+ api.setBlock(a,b,d,PAL[c]);
+
+}
 
 function tick(){
 
- if(Date.now()<_nextAt)return;
+ let now=Date.now();
 
- if(!VB&&!_runs.length)return;
+ if(now<nextTime)return;
 
- let _budget=180;
+ let count=0;
 
- while(_budget-->0&&_pixel<VW*VH){
+ let scanned=0;
 
-  if(VB){
+ while(pixel<W*H
 
-   _color=(
+  &&count<SPEED
 
-    _buf[_bitStart+(_pixel>>3)]
+  &&scanned<SPEED*8){
 
-    >>(_pixel&7)
+  let c=getColor(frame,pixel);
 
-   )&1;
+  if(first||previous[pixel]!==c){
 
-  }else if(_left<=0){
+   place(pixel,c);
 
-   _ri++;
+   previous[pixel]=c;
 
-   if(_ri>=_runs.length)break;
-
-   _left=_runs[_ri][0];
-
-   _color=_runs[_ri][1];
+   count++;
 
   }
 
-  let _px=_pixel%VW;
+  pixel++;
 
-  let _py=Math.floor(_pixel/VW);
-
-  api.setBlock(
-
-   VX+_px,
-
-   VY+VH-1-_py,
-
-   VZ,
-
-   VP[_color]||VP[0]
-
-  );
-
-  _pixel++;
-
-  if(!VB)_left--;
+  scanned++;
 
  }
 
- if(_pixel>=VW*VH){
+ if(pixel>=W*H){
 
-  _nextAt=Date.now()+1000/VF;
+  first=false;
 
-  if(!_nextFrame())return;
+  pixel=0;
+
+  frame++;
+
+  if(frame>=FRAMES){
+
+   frame=0;
+
+  }
+
+  nextTime=Date.now()+1000/FPS;
 
  }
 
@@ -1020,23 +1298,21 @@ function tick(){
 
   $("out").value=code;
 
-  setStatus(
+  updateStats(
 
-   `完了！
+   code,pixels,frames,bw
 
-${w}×${h} / ${fps} FPS
+  );
 
-${frames}フレーム
+  status(
 
-${bw?2:colors}色${bw?"（1bit）":""}
+   "生成完了！\n"+
 
-ブロック数：${pixels.toLocaleString()}個
+   "解像度："+w+" × "+h+"\n"+
 
-圧縮データ：約${(b64.length/1024).toFixed(1)} KB
+   "FPS："+fps+"\n"+
 
-コード文字数：${code.length.toLocaleString()}文字
-
-※ワールドコードの文字数上限を確認してください。`,
+   "フレーム数："+frames,
 
    100
 
@@ -1044,11 +1320,11 @@ ${bw?2:colors}色${bw?"（1bit）":""}
 
  }catch(e){
 
-  setStatus("エラー："+e.message);
+  status("エラー："+e.message);
 
  }finally{
 
-  if(media&&media.url){
+  if(media){
 
    URL.revokeObjectURL(media.url);
 
@@ -1062,15 +1338,15 @@ ${bw?2:colors}色${bw?"（1bit）":""}
 
 }
 
-$("make").addEventListener("click",generate);
+$("make").onclick=generate;
 
-$("copy").addEventListener("click",async()=>{
+$("copy").onclick=async()=>{
 
- let v=$("out").value;
+ const code=$("out").value;
 
- if(!v){
+ if(!code){
 
-  setStatus("先にワールドコードを生成してください。");
+  status("先にコードを生成してください");
 
   return;
 
@@ -1078,9 +1354,9 @@ $("copy").addEventListener("click",async()=>{
 
  try{
 
-  await navigator.clipboard.writeText(v);
+  await navigator.clipboard.writeText(code);
 
-  setStatus("ワールドコードをコピーしました。");
+  status("コピーしました");
 
  }catch(e){
 
@@ -1088,15 +1364,39 @@ $("copy").addEventListener("click",async()=>{
 
   $("out").select();
 
-  setStatus(
-
-   "自動コピーできませんでした。手動でコピーしてください。"
-
-  );
+  status("手動でコピーしてください");
 
  }
 
-});
+};
+
+$("save").onclick=()=>{
+
+ const code=$("out").value;
+
+ if(!code)return;
+
+ const blob=new Blob(
+
+  [code],
+
+  {type:"text/plain"}
+
+ );
+
+ const url=URL.createObjectURL(blob);
+
+ const a=document.createElement("a");
+
+ a.href=url;
+
+ a.download="bloxd_world_code.txt";
+
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+};
 
 </script>
 
