@@ -6,11 +6,9 @@
 
 <meta charset="utf-8">
 
-<meta name="viewport"
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
-content="width=device-width,initial-scale=1">
-
-<title>Bloxd Video Generator V3</title>
+<title>Bloxd Video Generator V4</title>
 
 <style>
 
@@ -65,6 +63,8 @@ section{
 h1{
 
  font-size:23px;
+
+ color:#65baff;
 
 }
 
@@ -196,11 +196,13 @@ canvas{
 
 <main>
 
-<h1>Bloxd Video Generator V3</h1>
+<h1>Bloxd Video Generator V4</h1>
 
 <p>
 
-カラー・白黒1bit圧縮対応
+カラー・白黒1bit圧縮対応<br>
+
+高速一括設置・上限510,000文字固定
 
 </p>
 
@@ -306,6 +308,12 @@ min="0" value="10">
 
 min="0" max="255" value="128">
 
+<small>
+
+小さいほど白が多く、大きいほど黒が多くなります。
+
+</small>
+
 </div>
 
 <div>
@@ -376,28 +384,6 @@ min="0" max="255" value="128">
 
 </div>
 
-<div>
-
-<label>1tickの最大設置数</label>
-
-<input id="speed" type="number"
-
-min="1" max="2000" value="180">
-
-</div>
-
-<div>
-
-<label>World Code文字数上限</label>
-
-<input id="limit" type="number"
-
-min="1000" value="510000">
-
-<small>実際の上限に合わせて変更</small>
-
-</div>
-
 </div>
 
 <button id="make">
@@ -424,7 +410,9 @@ value="0" max="100"></progress>
 
 <div id="stats">
 
-まだ生成されていません。
+まだ生成されていません。<br>
+
+上限：510,000文字
 
 </div>
 
@@ -461,6 +449,8 @@ spellcheck="false"></textarea>
 <script>
 
 const $=id=>document.getElementById(id);
+
+const LIMIT=510000;
 
 const palette=[
 
@@ -506,7 +496,11 @@ function status(s,p){
 
  $("status").textContent=s;
 
- if(p!==undefined)$("progress").value=p;
+ if(p!==undefined){
+
+  $("progress").value=p;
+
+ }
 
 }
 
@@ -522,7 +516,11 @@ function updateRatio(){
 
   $("h").value=clamp(
 
-   Math.round(Number($("w").value)/mediaRatio),
+   Math.round(
+
+    Number($("w").value)/mediaRatio
+
+   ),
 
    4,288
 
@@ -540,7 +538,11 @@ $("h").addEventListener("input",()=>{
 
   $("w").value=clamp(
 
-   Math.round(Number($("h").value)*mediaRatio),
+   Math.round(
+
+    Number($("h").value)*mediaRatio
+
+   ),
 
    4,512
 
@@ -676,11 +678,21 @@ function seek(video,t){
 
  return new Promise((resolve,reject)=>{
 
-  t=Math.min(t,Math.max(0,video.duration-.001));
+  t=Math.min(
 
-  if(Math.abs(video.currentTime-t)<.0001
+   t,
 
-    &&video.readyState>=2){
+   Math.max(0,video.duration-.001)
+
+  );
+
+  if(
+
+   Math.abs(video.currentTime-t)<.0001
+
+   &&video.readyState>=2
+
+  ){
 
    resolve();
 
@@ -694,7 +706,11 @@ function seek(video,t){
 
    clearTimeout(timer);
 
-   video.removeEventListener("seeked",done);
+   video.removeEventListener(
+
+    "seeked",done
+
+   );
 
    resolve();
 
@@ -704,9 +720,17 @@ function seek(video,t){
 
   timer=setTimeout(()=>{
 
-   video.removeEventListener("seeked",done);
+   video.removeEventListener(
 
-   reject(Error("動画の読み込みがタイムアウトしました"));
+    "seeked",done
+
+   );
+
+   reject(Error(
+
+    "動画の読み込みがタイムアウトしました"
+
+   ));
 
   },15000);
 
@@ -766,7 +790,11 @@ function toBase64(bytes){
 
 }
 
-function packFrame(rgba,w,h,bw,threshold,dither){
+function packFrame(
+
+ rgba,w,h,bw,threshold,dither
+
+){
 
  const count=w*h;
 
@@ -814,21 +842,27 @@ function packFrame(rgba,w,h,bw,threshold,dither){
 
     const x=i%w;
 
-    if(x+1<w)
+    if(x+1<w){
 
      lum[i+1]+=e*7/16;
 
+    }
+
     if(i+w<count){
 
-     if(x>0)
+     if(x>0){
 
       lum[i+w-1]+=e*3/16;
 
+     }
+
      lum[i+w]+=e*5/16;
 
-     if(x+1<w)
+     if(x+1<w){
 
       lum[i+w+1]+=e/16;
+
+     }
 
     }
 
@@ -862,21 +896,17 @@ function packFrame(rgba,w,h,bw,threshold,dither){
 
 function updateStats(code,pixels,frames,bw){
 
- const limit=Math.max(
-
-  1000,Number($("limit").value)||510000
-
- );
-
  const used=code.length;
 
- const remaining=limit-used;
+ const remaining=LIMIT-used;
 
- const percent=used/limit*100;
+ const percent=used/LIMIT*100;
 
  $("usage").value=Math.min(100,percent);
 
- $("stats").className=remaining>=0?"good":"bad";
+ $("stats").className=
+
+  remaining>=0?"good":"bad";
 
  $("stats").textContent=
 
@@ -884,9 +914,9 @@ function updateStats(code,pixels,frames,bw){
 
   used.toLocaleString()+" 文字\n"+
 
-  "設定上限："+
+  "World Code上限："+
 
-  limit.toLocaleString()+" 文字\n"+
+  LIMIT.toLocaleString()+" 文字\n"+
 
   "残り文字数："+
 
@@ -934,6 +964,8 @@ async function generate(){
 
  $("make").disabled=true;
 
+ $("file").disabled=true;
+
  $("out").value="";
 
  $("progress").value=0;
@@ -966,7 +998,9 @@ async function generate(){
 
   const threshold=clamp(
 
-   Number($("threshold").value),0,255
+   Number($("threshold").value),
+
+   0,255
 
   );
 
@@ -984,7 +1018,11 @@ async function generate(){
 
   if(!Number.isFinite(duration)){
 
-   throw Error("動画の長さを取得できません");
+   throw Error(
+
+    "動画の長さを取得できません"
+
+   );
 
   }
 
@@ -994,7 +1032,11 @@ async function generate(){
 
   if(frames>1800){
 
-   throw Error("最大1800フレームです");
+   throw Error(
+
+    "最大1800フレームです"
+
+   );
 
   }
 
@@ -1010,7 +1052,11 @@ async function generate(){
 
   if(total>100000000){
 
-   throw Error("データ量が大きすぎます");
+   throw Error(
+
+    "データ量が大きすぎます"
+
+   );
 
   }
 
@@ -1040,7 +1086,11 @@ async function generate(){
 
    ctx.fillRect(0,0,w,h);
 
-   ctx.drawImage(media.el,0,0,w,h);
+   ctx.drawImage(
+
+    media.el,0,0,w,h
+
+   );
 
    const rgba=ctx.getImageData(
 
@@ -1070,21 +1120,29 @@ async function generate(){
 
   const b64=toBase64(bytes);
 
-  const chunks=b64.match(/.{1,3000}/g)||[];
+  const chunks=b64.match(
+
+   /.{1,3000}/g
+
+  )||[];
 
   const names=palette.map(p=>p[0]);
 
-  const x=Math.floor(Number($("x").value)||0);
+  const x=Math.floor(
 
-  const y=Math.floor(Number($("y").value)||0);
+   Number($("x").value)||0
 
-  const z=Math.floor(Number($("z").value)||0);
+  );
 
-  const speed=clamp(
+  const y=Math.floor(
 
-   Math.floor(Number($("speed").value)||180),
+   Number($("y").value)||0
 
-   1,2000
+  );
+
+  const z=Math.floor(
+
+   Number($("z").value)||0
 
   );
 
@@ -1092,9 +1150,11 @@ async function generate(){
 
   const rev=$("reverse").value==="1"?1:0;
 
-  const code=`// BLOXD VIDEO V3
+  const code=`// BLOXD VIDEO V4
 
-// No Uint8Array / No atob
+// INSTANT BLOCK PLACEMENT
+
+// World Code limit: 510000
 
 const W=${w};
 
@@ -1115,8 +1175,6 @@ const BW=${bw?1:0};
 const DIR="${dir}";
 
 const REV=${rev};
-
-const SPEED=${speed};
 
 const PAL=${JSON.stringify(names)};
 
@@ -1167,8 +1225,6 @@ for(let k=0;k<DATA.length;k++){
 }
 
 let frame=0;
-
-let pixel=0;
 
 let nextTime=0;
 
@@ -1246,51 +1302,39 @@ function tick(){
 
  if(now<nextTime)return;
 
- let count=0;
+ // 全ブロックを一括処理
 
- let scanned=0;
+ // 設置数の制限なし
 
- while(pixel<W*H
+ for(let p=0;p<W*H;p++){
 
-  &&count<SPEED
+  let c=getColor(frame,p);
 
-  &&scanned<SPEED*8){
+  // 初回はすべて設置
 
-  let c=getColor(frame,pixel);
+  // 2回目以降は変更部分のみ設置
 
-  if(first||previous[pixel]!==c){
+  if(first||previous[p]!==c){
 
-   place(pixel,c);
+   place(p,c);
 
-   previous[pixel]=c;
-
-   count++;
+   previous[p]=c;
 
   }
 
-  pixel++;
+ }
 
-  scanned++;
+ first=false;
+
+ frame++;
+
+ if(frame>=FRAMES){
+
+  frame=0;
 
  }
 
- if(pixel>=W*H){
-
-  first=false;
-
-  pixel=0;
-
-  frame++;
-
-  if(frame>=FRAMES){
-
-   frame=0;
-
-  }
-
-  nextTime=Date.now()+1000/FPS;
-
- }
+ nextTime=Date.now()+1000/FPS;
 
 }
 
@@ -1312,7 +1356,11 @@ function tick(){
 
    "FPS："+fps+"\n"+
 
-   "フレーム数："+frames,
+   "フレーム数："+frames+"\n"+
+
+   "設置方式：一括設置\n"+
+
+   "文字数上限：510,000文字",
 
    100
 
@@ -1334,6 +1382,8 @@ function tick(){
 
   $("make").disabled=false;
 
+  $("file").disabled=false;
+
  }
 
 }
@@ -1346,7 +1396,11 @@ $("copy").onclick=async()=>{
 
  if(!code){
 
-  status("先にコードを生成してください");
+  status(
+
+   "先にコードを生成してください"
+
+  );
 
   return;
 
@@ -1394,7 +1448,13 @@ $("save").onclick=()=>{
 
  a.click();
 
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ setTimeout(
+
+  ()=>URL.revokeObjectURL(url),
+
+  1000
+
+ );
 
 };
 
